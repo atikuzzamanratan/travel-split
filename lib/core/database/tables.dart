@@ -12,6 +12,10 @@ class Trips extends Table {
   TextColumn get notes => text().nullable()();
   TextColumn get status => text()();
 
+  /// `payAsYouGo` (default) or `commonFund`. Immutable after create.
+  TextColumn get fundingModel =>
+      text().withDefault(const Constant('payAsYouGo'))();
+
   /// Local filesystem path for the trip cover / profile image.
   TextColumn get coverImagePath => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
@@ -60,8 +64,15 @@ class Expenses extends Table {
   IntColumn get amountMinor => integer()();
   TextColumn get currencyCode => text()();
   TextColumn get expenseDate => text()();
+
+  /// Minutes since midnight (0–1439). Default 0 for older rows.
+  IntColumn get expenseTimeMinutes =>
+      integer().withDefault(const Constant(0))();
   TextColumn get categoryId => text().references(ExpenseCategories, #id)();
-  TextColumn get payerParticipantId => text().references(Participants, #id)();
+
+  /// Null when the trip uses a common fund (pot pays).
+  TextColumn get payerParticipantId =>
+      text().nullable().references(Participants, #id)();
   TextColumn get splitMethod => text()();
 
   /// `standard` or `advance` (deposit / prepaid group cost).
@@ -135,6 +146,44 @@ class ExpensePhotos extends Table {
   TextColumn get localPath => text()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('FundDepositRow')
+class FundDeposits extends Table {
+  TextColumn get id => text()();
+  TextColumn get tripId =>
+      text().references(Trips, #id, onDelete: KeyAction.cascade)();
+  TextColumn get participantId => text().references(Participants, #id)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currencyCode => text()();
+  TextColumn get depositDate => text()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// History of who is accountable for spending from a common fund.
+@DataClassName('FundHolderRow')
+class FundHolderHistory extends Table {
+  TextColumn get id => text()();
+  TextColumn get tripId =>
+      text().references(Trips, #id, onDelete: KeyAction.cascade)();
+  @ReferenceName('fundHoldersAsCurrent')
+  TextColumn get holderParticipantId =>
+      text().references(Participants, #id)();
+
+  /// Null for the first assignment; otherwise the previous holder.
+  @ReferenceName('fundHoldersAsPrevious')
+  TextColumn get previousHolderParticipantId =>
+      text().nullable().references(Participants, #id)();
+  DateTimeColumn get startedAt => dateTime()();
+  TextColumn get note => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

@@ -29,7 +29,9 @@ class TripsScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(activeTripsProvider),
             child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
               slivers: [
                 SliverAppBar.large(
                   title: Text(l10n.tripsTitle),

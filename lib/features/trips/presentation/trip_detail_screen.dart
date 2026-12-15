@@ -7,14 +7,18 @@ import 'package:travelsplit/core/currency/format_money_ref.dart';
 import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/core/time/date_display.dart';
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/widgets/list_query_bar.dart';
 import 'package:travelsplit/core/widgets/multi_line_list_subtitle.dart';
 import 'package:travelsplit/features/balances/presentation/balances_providers.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
 import 'package:travelsplit/features/balances/presentation/overview_tab.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
 import 'package:travelsplit/features/expenses/presentation/category_labels.dart';
 import 'package:travelsplit/features/expenses/presentation/expenses_providers.dart';
 import 'package:travelsplit/features/export/presentation/trip_export_sheet.dart';
+import 'package:travelsplit/features/funds/presentation/funds_providers.dart';
 import 'package:travelsplit/features/participants/domain/participant.dart';
 import 'package:travelsplit/features/participants/presentation/participant_editor.dart';
 import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
@@ -22,6 +26,7 @@ import 'package:travelsplit/features/settlements/presentation/settle_tab.dart';
 import 'package:travelsplit/features/settlements/presentation/settlements_providers.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
 import 'package:travelsplit/features/trips/presentation/trip_cover_image.dart';
+import 'package:travelsplit/features/trips/presentation/trip_info_details.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -105,7 +110,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
         }
 
         final tabIndex = _tabs.index;
-        final showFab = tabIndex != 0;
+        final showFab =
+            tabIndex != 0 || (tabIndex == 0 && trip.usesCommonFund);
 
         return Scaffold(
           appBar: AppBar(
@@ -116,6 +122,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
                 onPressed: () =>
                     showTripExportSheet(context: context, ref: ref, trip: trip),
                 icon: const Icon(Icons.share_outlined),
+              ),
+              IconButton(
+                tooltip: l10n.tripSettingsTitle,
+                onPressed: () => context.push(AppRoutes.tripSettings(trip.id)),
+                icon: const Icon(Icons.settings_outlined),
               ),
               IconButton(
                 tooltip: l10n.tripEditTitle,
@@ -135,10 +146,6 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
                       value: _TripAction.restore,
                       child: Text(l10n.tripRestoreAction),
                     ),
-                  PopupMenuItem(
-                    value: _TripAction.delete,
-                    child: Text(l10n.tripDeleteAction),
-                  ),
                 ],
               ),
             ],
@@ -156,7 +163,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
           floatingActionButton: showFab
               ? FloatingActionButton.extended(
                   onPressed: () async {
-                    if (tabIndex == 1) {
+                    if (tabIndex == 0 && trip.usesCommonFund) {
+                      await context.push(AppRoutes.fundDepositNew(tripId));
+                      ref.invalidate(fundDepositsByTripProvider(tripId));
+                      _invalidateBalances();
+                    } else if (tabIndex == 1) {
                       await context.push(AppRoutes.expenseNew(tripId));
                       ref.invalidate(expensesByTripProvider(tripId));
                       _invalidateBalances();
@@ -181,11 +192,13 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
                     }
                   },
                   icon: Icon(switch (tabIndex) {
+                    0 => Icons.savings_outlined,
                     1 => Icons.receipt_long,
                     2 => Icons.person_add_alt_1,
                     _ => Icons.handshake_outlined,
                   }),
                   label: Text(switch (tabIndex) {
+                    0 => l10n.fundDepositAddCta,
                     1 => l10n.expenseAddCta,
                     2 => l10n.participantAddCta,
                     _ => l10n.settleAddCta,
@@ -195,61 +208,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TripCoverImage(
-                      tripName: trip.name,
-                      coverImagePath: trip.coverImagePath,
-                      radius: 32,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (trip.destination != null &&
-                              trip.destination!.trim().isNotEmpty)
-                            Text(
-                              trip.destination!,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          Text(
-                            [
-                              SupportedCurrencies.displayMarkFor(
-                                trip.currencyCode,
-                              ),
-                              if (trip.startDate != null ||
-                                  trip.endDate != null)
-                                '${trip.startDate?.toIso() ?? '…'} – ${trip.endDate?.toIso() ?? '…'}',
-                              if (trip.status == TripStatus.archived)
-                                l10n.tripStatusArchived,
-                            ].join(' · '),
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.tripOverviewHint,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _TripDetailHeader(trip: trip),
               const Divider(height: 1),
               Expanded(
                 child: TabBarView(
@@ -328,39 +287,6 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
                 .showSnackBar(SnackBar(content: Text(failureMessage(failure))));
           },
         );
-      case _TripAction.delete:
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.tripDeleteTitle),
-            content: Text(l10n.tripDeleteBody),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.commonCancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.commonDelete),
-              ),
-            ],
-          ),
-        );
-        if (confirmed != true || !mounted) return;
-        final result = await repo.delete(trip.id);
-        if (!mounted) return;
-        result.fold(
-          onSuccess: (_) {
-            refreshTripLists(ref);
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(l10n.tripDeletedMessage)));
-            context.go(AppRoutes.trips);
-          },
-          onFailure: (failure) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(failureMessage(failure))));
-          },
-        );
     }
   }
 
@@ -399,7 +325,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.participantLeaveDateLabel),
-                        subtitle: Text(leaveDate.toIso()),
+                        subtitle: Text(DateDisplay.format(leaveDate)),
                         trailing: IconButton(
                           icon: const Icon(Icons.calendar_today_outlined),
                           onPressed: () async {
@@ -550,7 +476,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
   }
 }
 
-class _PeopleTab extends StatelessWidget {
+class _PeopleTab extends StatefulWidget {
   const _PeopleTab({
     required this.tripId,
     required this.participantsAsync,
@@ -569,16 +495,24 @@ class _PeopleTab extends StatelessWidget {
   onAction;
 
   @override
+  State<_PeopleTab> createState() => _PeopleTabState();
+}
+
+class _PeopleTabState extends State<_PeopleTab> {
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return participantsAsync.when(
+    return widget.participantsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(failureMessage(error)),
-            FilledButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
+            FilledButton(
+              onPressed: widget.onRetry,
+              child: Text(l10n.commonRetry),
+            ),
           ],
         ),
       ),
@@ -586,33 +520,43 @@ class _PeopleTab extends StatelessWidget {
         if (participants.isEmpty) {
           return Center(child: Text(l10n.participantsEmpty));
         }
+
+        final sorted = [...participants]..sort(
+            (a, b) => a.displayName.toLowerCase().compareTo(
+              b.displayName.toLowerCase(),
+            ),
+          );
+
         return ListView.builder(
           padding: const EdgeInsets.only(bottom: 88),
-          itemCount: participants.length,
+          itemCount: sorted.length,
           itemBuilder: (context, index) {
-            final participant = participants[index];
+            final participant = sorted[index];
             return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              margin: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
               child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: participant.hasLeft
-                      ? Theme.of(context).colorScheme.surfaceContainerHighest
-                      : Theme.of(context).colorScheme.primaryContainer,
-                  child: Text(participant.displayName.characters.first),
-                ),
+                leading: NumberedListBadge(number: index + 1),
                 title: Text(participant.displayName),
                 subtitle: MultiLineListSubtitle(
                   lines: [
                     if (participant.hasLeft)
-                      l10n.participantLeftUntil(participant.leftOn!.toIso()),
+                      l10n.participantLeftUntil(
+                        DateDisplay.format(participant.leftOn!),
+                      ),
                     if (participant.note != null &&
                         participant.note!.trim().isNotEmpty)
                       participant.note!,
                   ],
                 ),
                 trailing: PopupMenuButton<_ParticipantAction>(
-                  onSelected: (action) =>
-                      onAction(participant, participants, action),
+                  onSelected: (action) => widget.onAction(
+                    participant,
+                    participants,
+                    action,
+                  ),
                   itemBuilder: (context) => [
                     PopupMenuItem(
                       value: _ParticipantAction.edit,
@@ -634,6 +578,12 @@ class _PeopleTab extends StatelessWidget {
                     ),
                   ],
                 ),
+                onTap: () => context.push(
+                  AppRoutes.participantDetail(
+                    widget.tripId,
+                    participant.id,
+                  ),
+                ),
               ),
             );
           },
@@ -643,7 +593,9 @@ class _PeopleTab extends StatelessWidget {
   }
 }
 
-class _ExpensesTab extends ConsumerWidget {
+enum _ExpenseSort { dateNewest, dateOldest, amountHigh, amountLow, nameAsc }
+
+class _ExpensesTab extends ConsumerStatefulWidget {
   const _ExpensesTab({
     required this.trip,
     required this.expensesAsync,
@@ -663,19 +615,30 @@ class _ExpensesTab extends ConsumerWidget {
   final Future<void> Function(Expense expense) onDelete;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ExpensesTab> createState() => _ExpensesTabState();
+}
+
+class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
+  var _sort = _ExpenseSort.dateNewest;
+  var _filter = 'all';
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tripCurrencies =
-        ref.watch(tripCurrenciesProvider(trip.id)).asData?.value ?? [];
+        ref.watch(tripCurrenciesProvider(widget.trip.id)).asData?.value ?? [];
 
-    return expensesAsync.when(
+    return widget.expensesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(failureMessage(error)),
-            FilledButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
+            FilledButton(
+              onPressed: widget.onRetry,
+              child: Text(l10n.commonRetry),
+            ),
           ],
         ),
       ),
@@ -683,95 +646,257 @@ class _ExpensesTab extends ConsumerWidget {
         if (expenses.isEmpty) {
           return Center(child: Text(l10n.expensesEmpty));
         }
-        return ListView.separated(
-          padding: const EdgeInsets.only(bottom: 88),
-          itemCount: expenses.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            final expense = expenses[index];
-            final payer = participants
-                .where((p) => p.id == expense.payerParticipantId)
-                .map((p) => p.displayName)
-                .firstOrNull;
-            final categoryName = categories
-                .where((c) => c.id == expense.categoryId)
-                .map((c) => categoryLabel(l10n, c.nameKey))
-                .firstOrNull;
-            final minor = minorUnitForTripCurrency(
-              currencyCode: expense.currencyCode,
-              tripCurrencies: tripCurrencies,
-              fallbackMinorUnit: trip.currencyMinorUnit,
-            );
-            final amount = formatMoneyWithRef(
-              ref,
-              minorUnits: expense.amountMinor,
-              currencyCode: expense.currencyCode,
-              minorUnit: minor,
-              symbolOverride: symbolForTripCurrency(
-                currencyCode: expense.currencyCode,
-                tripCurrencies: tripCurrencies,
-              ),
-            );
 
-            return ListTile(
-              isThreeLine: true,
-              title: Row(
-                children: [
-                  Expanded(child: Text(expense.title)),
-                  if (expense.isAdvance) ...[
-                    const SizedBox(width: 8),
-                    Chip(
-                      label: Text(l10n.expenseKindAdvanceBadge),
-                      visualDensity: VisualDensity.compact,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: EdgeInsets.zero,
+        final categoryIds = {
+          for (final e in expenses) e.categoryId,
+        };
+        final filterOptions = <ListQueryOption<String>>[
+          ListQueryOption(value: 'all', label: l10n.listFilterAll),
+          ListQueryOption(
+            value: 'kind:${ExpenseKind.standard.name}',
+            label: l10n.expenseKindStandard,
+          ),
+          ListQueryOption(
+            value: 'kind:${ExpenseKind.advance.name}',
+            label: l10n.expenseKindAdvance,
+          ),
+          for (final category in widget.categories)
+            if (categoryIds.contains(category.id))
+              ListQueryOption(
+                value: 'category:${category.id}',
+                label: categoryLabel(l10n, category.nameKey),
+              ),
+        ];
+
+        final filtered = [
+          for (final expense in expenses)
+            if (_matchesExpenseFilter(expense)) expense,
+        ];
+        filtered.sort(_compareExpenses);
+
+        return Column(
+          children: [
+            ListQueryBar<_ExpenseSort, String>(
+              sortLabel: l10n.listSortLabel,
+              sortValue: _sort,
+              sortOptions: [
+                ListQueryOption(
+                  value: _ExpenseSort.dateNewest,
+                  label: l10n.listSortDateNewest,
+                ),
+                ListQueryOption(
+                  value: _ExpenseSort.dateOldest,
+                  label: l10n.listSortDateOldest,
+                ),
+                ListQueryOption(
+                  value: _ExpenseSort.amountHigh,
+                  label: l10n.listSortAmountHigh,
+                ),
+                ListQueryOption(
+                  value: _ExpenseSort.amountLow,
+                  label: l10n.listSortAmountLow,
+                ),
+                ListQueryOption(
+                  value: _ExpenseSort.nameAsc,
+                  label: l10n.listSortNameAsc,
+                ),
+              ],
+              onSortChanged: (value) => setState(() => _sort = value),
+              filterLabel: l10n.listFilterLabel,
+              filterValue: _filter,
+              filterOptions: filterOptions,
+              onFilterChanged: (value) => setState(() => _filter = value),
+              resultCountText: l10n.listResultCount(
+                '${filtered.length}',
+                '${expenses.length}',
+              ),
+            ),
+            Expanded(
+              child: filtered.isEmpty
+                  ? Center(child: Text(l10n.listFilterNoMatch))
+                  : ListView.separated(
+                      padding: const EdgeInsets.only(bottom: 88),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final expense = filtered[index];
+                        final payer = widget.participants
+                            .where((p) => p.id == expense.payerParticipantId)
+                            .map((p) => p.displayName)
+                            .firstOrNull;
+                        final categoryName = widget.categories
+                            .where((c) => c.id == expense.categoryId)
+                            .map((c) => categoryLabel(l10n, c.nameKey))
+                            .firstOrNull;
+                        final minor = minorUnitForTripCurrency(
+                          currencyCode: expense.currencyCode,
+                          tripCurrencies: tripCurrencies,
+                          fallbackMinorUnit: widget.trip.currencyMinorUnit,
+                        );
+                        final amount = formatMoneyWithRef(
+                          ref,
+                          minorUnits: expense.amountMinor,
+                          currencyCode: expense.currencyCode,
+                          minorUnit: minor,
+                          symbolOverride: symbolForTripCurrency(
+                            currencyCode: expense.currencyCode,
+                            tripCurrencies: tripCurrencies,
+                          ),
+                        );
+
+                        return ListTile(
+                          isThreeLine: true,
+                          leading: NumberedListBadge(number: index + 1),
+                          title: Row(
+                            children: [
+                              Expanded(child: Text(expense.title)),
+                              if (expense.isAdvance) ...[
+                                const SizedBox(width: 8),
+                                Chip(
+                                  label: Text(l10n.expenseKindAdvanceBadge),
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ],
+                            ],
+                          ),
+                          subtitle: MultiLineListSubtitle(
+                            lines: [
+                              ?categoryName,
+                              DateDisplay.formatWithTime(
+                                expense.expenseDate,
+                                expense.expenseTimeMinutes,
+                              ),
+                              if (expense.paidFromFund)
+                                l10n.expensePaidFromFund
+                              else if (payer != null)
+                                l10n.expenseListPaidBy(payer),
+                              if (expense.note != null &&
+                                  expense.note!.trim().isNotEmpty)
+                                expense.note!.trim(),
+                            ],
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(amount),
+                              PopupMenuButton<String>(
+                                onSelected: (value) async {
+                                  if (value == 'edit') {
+                                    await widget.onEdit(expense);
+                                  } else if (value == 'delete') {
+                                    await widget.onDelete(expense);
+                                  }
+                                },
+                                itemBuilder: (context) => [
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text(l10n.commonEdit),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text(l10n.commonDelete),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          onTap: () => widget.onEdit(expense),
+                        );
+                      },
                     ),
-                  ],
-                ],
-              ),
-              subtitle: MultiLineListSubtitle(
-                lines: [
-                  ?categoryName,
-                  expense.expenseDate.toIso(),
-                  if (payer != null) l10n.expenseListPaidBy(payer),
-                  if (expense.note != null && expense.note!.trim().isNotEmpty)
-                    expense.note!.trim(),
-                ],
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(amount),
-                  PopupMenuButton<String>(
-                    onSelected: (value) async {
-                      if (value == 'edit') {
-                        await onEdit(expense);
-                      } else if (value == 'delete') {
-                        await onDelete(expense);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Text(l10n.commonEdit),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(l10n.commonDelete),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              onTap: () => onEdit(expense),
-            );
-          },
+            ),
+          ],
         );
       },
     );
   }
+
+  bool _matchesExpenseFilter(Expense expense) {
+    if (_filter == 'all') return true;
+    if (_filter.startsWith('kind:')) {
+      return expense.kind.name == _filter.substring(5);
+    }
+    if (_filter.startsWith('category:')) {
+      return expense.categoryId == _filter.substring(9);
+    }
+    return true;
+  }
+
+  int _compareExpenses(Expense a, Expense b) {
+    return switch (_sort) {
+      _ExpenseSort.dateNewest => _compareExpenseDateTime(b, a),
+      _ExpenseSort.dateOldest => _compareExpenseDateTime(a, b),
+      _ExpenseSort.amountHigh => b.amountMinor.compareTo(a.amountMinor),
+      _ExpenseSort.amountLow => a.amountMinor.compareTo(b.amountMinor),
+      _ExpenseSort.nameAsc =>
+        a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+    };
+  }
+
+  int _compareExpenseDateTime(Expense a, Expense b) {
+    final byDate = a.expenseDate.compareTo(b.expenseDate);
+    if (byDate != 0) return byDate;
+    return a.expenseTimeMinutes.compareTo(b.expenseTimeMinutes);
+  }
 }
 
-enum _TripAction { archive, restore, delete }
+class _TripDetailHeader extends ConsumerWidget {
+  const _TripDetailHeader({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tripCurrencies =
+        ref.watch(tripCurrenciesProvider(trip.id)).asData?.value ?? [];
+    final currencyMarks = <String>{
+      if (tripCurrencies.isEmpty)
+        SupportedCurrencies.displayMarkFor(trip.currencyCode),
+      for (final currency in tripCurrencies) currency.displayMark,
+    }.join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TripCoverImage(
+            tripName: trip.name,
+            coverImagePath: trip.coverImagePath,
+            radius: 32,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TripInfoDetails(
+                  trip: trip,
+                  currencyMarks: currencyMarks,
+                  dense: true,
+                  variant: TripInfoVariant.detail,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.tripOverviewHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _TripAction { archive, restore }
 
 enum _ParticipantAction { edit, leave, rejoin, delete }

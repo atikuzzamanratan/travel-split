@@ -8,6 +8,10 @@ import 'package:travelsplit/features/participants/data/drift_participant_reposit
 import 'package:travelsplit/features/participants/domain/participant_repository.dart';
 import 'package:travelsplit/features/settlements/data/drift_settlement_repository.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_repository.dart';
+import 'package:travelsplit/features/funds/data/drift_fund_deposit_repository.dart';
+import 'package:travelsplit/features/funds/data/drift_fund_holder_repository.dart';
+import 'package:travelsplit/features/funds/domain/fund_deposit_repository.dart';
+import 'package:travelsplit/features/funds/domain/fund_holder_repository.dart';
 import 'package:travelsplit/features/trips/data/drift_trip_currency_repository.dart';
 import 'package:travelsplit/features/trips/data/drift_trip_repository.dart';
 import 'package:travelsplit/features/trips/domain/trip_currency_repository.dart';
@@ -47,4 +51,12 @@ final expensePhotoRepositoryProvider = Provider<ExpensePhotoRepository>((ref) {
 
 final settlementRepositoryProvider = Provider<SettlementRepository>((ref) {
   return DriftSettlementRepository(ref.watch(appDatabaseProvider));
+});
+
+final fundDepositRepositoryProvider = Provider<FundDepositRepository>((ref) {
+  return DriftFundDepositRepository(ref.watch(appDatabaseProvider));
+});
+
+final fundHolderRepositoryProvider = Provider<FundHolderRepository>((ref) {
+  return DriftFundHolderRepository(ref.watch(appDatabaseProvider));
 });

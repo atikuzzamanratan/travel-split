@@ -7,6 +7,9 @@ import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
 import 'package:travelsplit/features/participants/domain/participant.dart';
 import 'package:travelsplit/features/settlements/domain/settlement.dart';
+import 'package:travelsplit/features/funds/domain/fund_deposit.dart';
+import 'package:travelsplit/features/funds/domain/fund_holder_assignment.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
 import 'package:travelsplit/features/trips/domain/trip_currency.dart';
 
@@ -22,8 +25,34 @@ Trip mapTrip(TripRow row) {
     notes: row.notes,
     coverImagePath: row.coverImagePath,
     status: TripStatus.values.byName(row.status),
+    fundingModel: FundingModelX.fromStorage(row.fundingModel),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+  );
+}
+
+FundDeposit mapFundDeposit(FundDepositRow row) {
+  return FundDeposit(
+    id: row.id,
+    tripId: row.tripId,
+    participantId: row.participantId,
+    amountMinor: row.amountMinor,
+    currencyCode: row.currencyCode,
+    depositDate: DateOnly.parseIso(row.depositDate),
+    note: row.note,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+}
+
+FundHolderAssignment mapFundHolder(FundHolderRow row) {
+  return FundHolderAssignment(
+    id: row.id,
+    tripId: row.tripId,
+    holderParticipantId: row.holderParticipantId,
+    previousHolderParticipantId: row.previousHolderParticipantId,
+    startedAt: row.startedAt,
+    note: row.note,
   );
 }
 
@@ -68,6 +97,7 @@ Expense mapExpense(ExpenseRow row, List<ExpenseAllocationRow> allocationRows) {
     amountMinor: row.amountMinor,
     currencyCode: row.currencyCode,
     expenseDate: DateOnly.parseIso(row.expenseDate),
+    expenseTimeMinutes: row.expenseTimeMinutes,
     categoryId: row.categoryId,
     payerParticipantId: row.payerParticipantId,
     splitMethod: SplitMethod.values.byName(row.splitMethod),

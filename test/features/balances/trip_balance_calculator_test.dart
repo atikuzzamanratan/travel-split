@@ -4,6 +4,7 @@ import 'package:travelsplit/features/balances/domain/trip_balance_calculator.dar
 import 'package:travelsplit/features/expenses/domain/expense_split_calculator.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_suggestion_calculator.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_validator.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 
 void main() {
   const balanceCalculator = TripBalanceCalculator();
@@ -434,5 +435,66 @@ void main() {
     );
 
     expect(result.isFailure, isTrue);
+  });
+
+  group('common fund', () {
+    test('nets equal deposits minus shares and pot remaining', () {
+      final summary = balanceCalculator
+          .calculate(
+            participantIds: ['A', 'B'],
+            fundingModel: FundingModel.commonFund,
+            deposits: const [
+              DepositInput(id: 'd1', participantId: 'A', amountMinor: 6000),
+              DepositInput(id: 'd2', participantId: 'B', amountMinor: 4000),
+            ],
+            expenses: const [
+              ExpenseInput(
+                id: 'e1',
+                amountMinor: 8000,
+                allocations: [
+                  AllocationInput(participantId: 'A', amountMinor: 4000),
+                  AllocationInput(participantId: 'B', amountMinor: 4000),
+                ],
+              ),
+            ],
+            settlements: const [],
+          )
+          .valueOrNull!;
+
+      // Gross deposits kept on paid; leftover 2000 credited in net only (A 1200, B 800).
+      expect(balanceOf(summary, 'A').paidMinor, 6000);
+      expect(balanceOf(summary, 'A').unusedFundCreditMinor, 1200);
+      expect(balanceOf(summary, 'A').shareMinor, 4000);
+      expect(balanceOf(summary, 'A').netMinor, 800);
+      expect(balanceOf(summary, 'B').paidMinor, 4000);
+      expect(balanceOf(summary, 'B').unusedFundCreditMinor, 800);
+      expect(balanceOf(summary, 'B').netMinor, -800);
+      expect(summary.netSum, 0);
+      expect(summary.totalDepositedMinor, 10000);
+      expect(summary.totalExpensesMinor, 8000);
+      expect(summary.potRemainingMinor, 2000);
+    });
+
+    test('rejects payer on common-fund expense', () {
+      final result = balanceCalculator.calculate(
+        participantIds: ['A'],
+        fundingModel: FundingModel.commonFund,
+        deposits: const [
+          DepositInput(id: 'd1', participantId: 'A', amountMinor: 1000),
+        ],
+        expenses: const [
+          ExpenseInput(
+            id: 'e1',
+            payerParticipantId: 'A',
+            amountMinor: 1000,
+            allocations: [
+              AllocationInput(participantId: 'A', amountMinor: 1000),
+            ],
+          ),
+        ],
+        settlements: const [],
+      );
+      expect(result.isFailure, isTrue);
+    });
   });
 }

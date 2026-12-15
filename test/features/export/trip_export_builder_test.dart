@@ -9,6 +9,7 @@ import 'package:travelsplit/features/export/domain/trip_export_builder.dart';
 import 'package:travelsplit/features/participants/domain/participant.dart';
 import 'package:travelsplit/features/settlements/domain/settlement.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_suggestion.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
 
 void main() {
@@ -57,6 +58,7 @@ void main() {
     expect(bundle.textSummary, contains('Alice'));
     expect(bundle.textSummary, contains('Bob'));
     expect(bundle.textSummary, contains('Dinner'));
+    expect(bundle.textSummary, contains('3:30 PM'));
     expect(bundle.textSummary, isNot(contains('secret note')));
     expect(bundle.textSummary, contains('Shared from TravelSplit.'));
     expect(bundle.files, hasLength(4));
@@ -81,8 +83,9 @@ void main() {
     expect(expensesCsv, startsWith('\uFEFF'));
     expect(
       expensesCsv,
-      contains('date,title,category,payer,total,currency,split_method'),
+      contains('date,time,title,category,payer,total,currency,split_method'),
     );
+    expect(expensesCsv, contains('3:30 PM'));
     expect(expensesCsv, contains('৳100.00'));
     expect(expensesCsv, contains('BDT'));
     expect(expensesCsv, isNot(contains('secret note')));
@@ -137,6 +140,7 @@ final _trip = Trip(
   currencyCode: 'BDT',
   currencyMinorUnit: 2,
   status: TripStatus.active,
+  fundingModel: FundingModel.payAsYouGo,
   createdAt: _created,
   updatedAt: _created,
 );
@@ -173,6 +177,7 @@ final _expenses = [
     amountMinor: 10000,
     currencyCode: 'BDT',
     expenseDate: const DateOnly(2026, 12, 10),
+    expenseTimeMinutes: 930,
     categoryId: 'c1',
     payerParticipantId: 'p1',
     splitMethod: SplitMethod.equal,

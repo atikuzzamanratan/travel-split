@@ -98,14 +98,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get tripRestoreAction => 'ফেরত আনুন';
 
   @override
-  String get tripDeleteAction => 'মুছুন';
+  String get tripDeleteAction => 'স্থায়ীভাবে মুছুন';
 
   @override
-  String get tripDeleteTitle => 'এই ভ্রমণ মুছবেন?';
+  String get tripDeleteTitle => 'এই ভ্রমণ স্থায়ীভাবে মুছবেন?';
 
   @override
   String get tripDeleteBody =>
-      'এই ফোন থেকে ভ্রমণ, সদস্য, খরচ আর মিটমাট সব মুছে যাবে।';
+      'এই ফোন থেকে ভ্রমণ, সদস্য, খরচ, জমা আর মিটমাট সব স্থায়ীভাবে মুছে যাবে। আর ফেরানো যাবে না।';
+
+  @override
+  String get tripDeleteConfirm => 'স্থায়ীভাবে মুছুন';
 
   @override
   String get tripArchivedMessage => 'ভ্রমণ আর্কাইভ হয়েছে।';
@@ -114,7 +117,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get tripRestoredMessage => 'ভ্রমণ ফেরত এসেছে।';
 
   @override
-  String get tripDeletedMessage => 'ভ্রমণ মুছে গেছে।';
+  String get tripDeletedMessage => 'ভ্রমণ স্থায়ীভাবে মুছে গেছে।';
 
   @override
   String get tripStatusArchived => 'আর্কাইভ';
@@ -137,7 +140,172 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String tripCardDaysCount(String count) {
+    return '$count দিন';
+  }
+
+  @override
   String get tripCardCurrencyLabel => 'মুদ্রা';
+
+  @override
+  String get tripCardMembersLabel => 'সদস্য';
+
+  @override
+  String get tripSettingsTitle => 'ভ্রমণ সেটিংস';
+
+  @override
+  String get tripSettingsEditDetails => 'ভ্রমণের বিবরণ সম্পাদনা';
+
+  @override
+  String get tripSettingsCurrenciesSection => 'মুদ্রা';
+
+  @override
+  String get tripSettingsCurrenciesHint =>
+      'প্রতিটি ভ্রমণে আলাদা মুদ্রা থাকতে পারে। শুধু এই ভ্রমণে ব্যবহৃত কোড যোগ করুন।';
+
+  @override
+  String get fundHolderSectionTitle => 'তহবিল ধারক';
+
+  @override
+  String get fundHolderSectionHint =>
+      'সাধারণ তহবিল থেকে খরচের দায়িত্ব যাঁর। একসময় একজনই ধারক থাকবেন।';
+
+  @override
+  String get fundHolderCurrentLabel => 'বর্তমান ধারক';
+
+  @override
+  String get fundHolderUnassigned => 'এখনো নির্ধারিত নয়';
+
+  @override
+  String get fundHolderAssignCta => 'ধারক নির্ধারণ';
+
+  @override
+  String get fundHolderTransferCta => 'ধারক হস্তান্তর';
+
+  @override
+  String get fundHolderPickTitle => 'তহবিল ধারক বেছে নিন';
+
+  @override
+  String get fundHolderAssigned => 'তহবিল ধারক আপডেট হয়েছে।';
+
+  @override
+  String get fundHolderHistoryTitle => 'ধারকের ইতিহাস';
+
+  @override
+  String get fundHolderHistoryEmpty => 'এখনো কোনো ধারক ইতিহাস নেই।';
+
+  @override
+  String get fundHolderHistoryAssigned => 'নির্ধারিত';
+
+  @override
+  String fundHolderHistoryTransferred(String name) {
+    return '$name থেকে হস্তান্তর';
+  }
+
+  @override
+  String get fundHolderSameMember => 'এই সদস্য ইতিমধ্যে তহবিল ধারক।';
+
+  @override
+  String get tripFundingModelLabel => 'অর্থায়নের ধরন';
+
+  @override
+  String get tripFundingModelHint =>
+      'ভাগাভাগি খরচ কীভাবে মেটানো হবে বেছে নিন। পরে আর বদলানো যাবে না।';
+
+  @override
+  String get tripFundingModelLockedHint =>
+      'এই ভ্রমণের অর্থায়নের ধরন লক করা আছে।';
+
+  @override
+  String get fundingModelPayAsYouGo => 'খরচ অনুযায়ী পরিশোধ';
+
+  @override
+  String get fundingModelCommonFund => 'সাধারণ তহবিল';
+
+  @override
+  String get tripCardFundingLabel => 'অর্থায়ন';
+
+  @override
+  String get fundDepositAddCta => 'জমা যোগ';
+
+  @override
+  String get fundDepositCreateTitle => 'তহবিলে জমা';
+
+  @override
+  String get fundDepositEditTitle => 'জমা সম্পাদনা';
+
+  @override
+  String get fundDepositMemberLabel => 'কে জমা দিয়েছে?';
+
+  @override
+  String get fundDepositSaved => 'জমা সংরক্ষিত হয়েছে।';
+
+  @override
+  String get fundDepositDeleted => 'জমা মুছে গেছে।';
+
+  @override
+  String get fundDepositDeleteTitle => 'এই জমা মুছবেন?';
+
+  @override
+  String get fundDepositDeleteBody => 'সাধারণ তহবিলের ব্যালেন্স আপডেট হবে।';
+
+  @override
+  String get fundDepositListTitle => 'তহবিল জমা';
+
+  @override
+  String get fundDepositEmpty => 'এখনো কোনো জমা নেই। তহবিলে টাকা যোগ করুন।';
+
+  @override
+  String fundPotRemaining(String amount) {
+    return 'অবশিষ্ট তহবিল: $amount';
+  }
+
+  @override
+  String get fundTotalDepositLabel => 'মোট জমা';
+
+  @override
+  String get fundTotalExpenseLabel => 'মোট খরচ';
+
+  @override
+  String get fundRemainingFundLabel => 'অবশিষ্ট তহবিল';
+
+  @override
+  String get fundPotLowWarning => 'এই খরচ তহবিলের বাকি টাকার চেয়ে বেশি।';
+
+  @override
+  String get expensePaidFromFund => 'সাধারণ তহবিল থেকে';
+
+  @override
+  String get overviewBalanceExplainCommonFund =>
+      'অন্যদের সঙ্গে মিটমাট = জমা − তহবিলে বাকি − খরচের অংশ + পাঠিয়েছে − পেয়েছে। তহবিলে থাকা টাকা সদস্যদের মধ্যে দেনা নয়।';
+
+  @override
+  String balanceBreakdownCommonFund(
+    String paid,
+    String credit,
+    String share,
+    String sent,
+    String received,
+  ) {
+    return 'জমা $paid · তহবিলে বাকি $credit · খরচের অংশ $share · পাঠিয়েছে $sent · পেয়েছে $received';
+  }
+
+  @override
+  String get balanceUnusedFundLabel => 'তহবিলে বাকি';
+
+  @override
+  String get balanceExpenseShareLabel => 'খরচের অংশ';
+
+  @override
+  String get balanceSettlementLabel => 'অন্যদের সঙ্গে মিটমাট';
+
+  @override
+  String get commonFundBalanceExplain =>
+      'তহবিলে বাকি = পটে থাকা টাকায় আপনার অংশ। মিটমাট শুধু অন্য সদস্যদের কাছে দেনা/পাওনা।';
+
+  @override
+  String get commonFundBalanceFormula =>
+      'জমা − তহবিলে বাকি − খরচের অংশ + পাঠিয়েছে − পেয়েছে';
 
   @override
   String get tripsHomeSubtitle => 'আপনার ভ্রমণ ও ভাগাভাগি খরচ — অফলাইনে।';
@@ -204,6 +372,21 @@ class AppLocalizationsBn extends AppLocalizations {
   ) {
     return 'দিয়েছে $paid · অংশ $share · পাঠিয়েছে $sent · পেয়েছে $received';
   }
+
+  @override
+  String get balancePaidLabel => 'দিয়েছে';
+
+  @override
+  String get balanceDepositedLabel => 'জমা';
+
+  @override
+  String get balanceShareLabel => 'অংশ';
+
+  @override
+  String get balanceSentLabel => 'পাঠিয়েছে';
+
+  @override
+  String get balanceReceivedLabel => 'পেয়েছে';
 
   @override
   String get settleHint =>
@@ -728,4 +911,66 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get commonShare => 'শেয়ার';
+
+  @override
+  String get listSortLabel => 'সাজানো';
+
+  @override
+  String get listFilterLabel => 'ফিল্টার';
+
+  @override
+  String get listFilterAll => 'সব';
+
+  @override
+  String listResultCount(String shown, String total) {
+    return '$total-এর মধ্যে $shownটি দেখাচ্ছে';
+  }
+
+  @override
+  String get listSortDateNewest => 'তারিখ (নতুন)';
+
+  @override
+  String get listSortDateOldest => 'তারিখ (পুরোনো)';
+
+  @override
+  String get listSortAmountHigh => 'টাকা (বেশি → কম)';
+
+  @override
+  String get listSortAmountLow => 'টাকা (কম → বেশি)';
+
+  @override
+  String get listSortNameAsc => 'নাম (ক → য়)';
+
+  @override
+  String get listSortNameDesc => 'নাম (য় → ক)';
+
+  @override
+  String get listFilterActive => 'সক্রিয়';
+
+  @override
+  String get listFilterLeft => 'চলে গেছে';
+
+  @override
+  String get listFilterNoMatch => 'এই ফিল্টারে কিছু নেই।';
+
+  @override
+  String get participantDetailTitle => 'সদস্যের বিবরণ';
+
+  @override
+  String get participantDetailProfile => 'প্রোফাইল';
+
+  @override
+  String get participantDetailPaidExpenses => 'এই সদস্য দিয়েছে';
+
+  @override
+  String get participantDetailSharedExpenses => 'ভাগ করা খরচ';
+
+  @override
+  String get participantDetailSettlements => 'এই সদস্যের মিটমাট';
+
+  @override
+  String get participantDetailNone => 'এখনো কিছু নেই।';
+
+  @override
+  String get participantNotFound => 'এই সদস্য ভ্রমণে পাওয়া যায়নি।';
 }

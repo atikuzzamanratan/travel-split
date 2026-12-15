@@ -79,6 +79,22 @@ void main() {
       );
     });
 
+    test('mismatch message uses decimal money amounts', () {
+      final failure = calculator
+          .splitExact(
+            totalMinor: 120000,
+            amountsByParticipantId: {'A': 75000, 'B': 250000},
+            currencyCode: 'BDT',
+            minorUnit: 2,
+          )
+          .failureOrNull!;
+
+      expect(failure.message, contains('৳1200.00'));
+      expect(failure.message, contains('৳3250.00'));
+      expect(failure.message, isNot(contains('120000')));
+      expect(failure.message, isNot(contains('325000')));
+    });
+
     test('rejects negative shares', () {
       expect(
         calculator

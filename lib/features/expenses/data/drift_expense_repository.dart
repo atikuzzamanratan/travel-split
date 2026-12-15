@@ -1,4 +1,6 @@
 import 'package:drift/drift.dart';
+import 'package:travelsplit/core/currency/money_format.dart';
+import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/app_database.dart';
 import 'package:travelsplit/core/database/mappers.dart';
 import 'package:travelsplit/core/errors/app_failure.dart';
@@ -27,8 +29,9 @@ final class DriftExpenseRepository implements ExpenseRepository {
     required int amountMinor,
     required String currencyCode,
     required DateOnly expenseDate,
+    int expenseTimeMinutes = 0,
     required String categoryId,
-    required String payerParticipantId,
+    String? payerParticipantId,
     required SplitMethod splitMethod,
     required List<SplitAllocation> allocations,
     ExpenseKind kind = ExpenseKind.standard,
@@ -38,6 +41,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
       final validation = _validateExpenseFields(
         title: title,
         amountMinor: amountMinor,
+        currencyCode: currencyCode,
         allocations: allocations,
       );
       if (validation != null) {
@@ -58,8 +62,9 @@ final class DriftExpenseRepository implements ExpenseRepository {
                 amountMinor: amountMinor,
                 currencyCode: currencyCode,
                 expenseDate: expenseDate.toIso(),
+                expenseTimeMinutes: Value(expenseTimeMinutes),
                 categoryId: categoryId,
-                payerParticipantId: payerParticipantId,
+                payerParticipantId: Value(payerParticipantId),
                 splitMethod: splitMethod.name,
                 kind: Value(kind.storageValue),
                 createdAt: now,
@@ -84,6 +89,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
       final validation = _validateExpenseFields(
         title: expense.title,
         amountMinor: expense.amountMinor,
+        currencyCode: expense.currencyCode,
         allocations: expense.allocations,
       );
       if (validation != null) {
@@ -101,6 +107,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
                 amountMinor: Value(expense.amountMinor),
                 currencyCode: Value(expense.currencyCode),
                 expenseDate: Value(expense.expenseDate.toIso()),
+                expenseTimeMinutes: Value(expense.expenseTimeMinutes),
                 categoryId: Value(expense.categoryId),
                 payerParticipantId: Value(expense.payerParticipantId),
                 splitMethod: Value(expense.splitMethod.name),
@@ -172,6 +179,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
                 ..where((e) => e.tripId.equals(tripId))
                 ..orderBy([
                   (e) => OrderingTerm.desc(e.expenseDate),
+                  (e) => OrderingTerm.desc(e.expenseTimeMinutes),
                   (e) => OrderingTerm.desc(e.createdAt),
                 ]))
               .get();
@@ -209,6 +217,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
   ValidationFailure? _validateExpenseFields({
     required String title,
     required int amountMinor,
+    required String currencyCode,
     required List<SplitAllocation> allocations,
   }) {
     if (title.trim().isEmpty) {
@@ -224,9 +233,20 @@ final class DriftExpenseRepository implements ExpenseRepository {
     }
     final sum = allocations.fold<int>(0, (s, a) => s + a.amountMinor);
     if (sum != amountMinor) {
+      final currency = SupportedCurrencies.byCode(currencyCode);
+      final expected = formatMoney(
+        minorUnits: amountMinor,
+        currencyCode: currency.code,
+        minorUnit: currency.minorUnit,
+      );
+      final got = formatMoney(
+        minorUnits: sum,
+        currencyCode: currency.code,
+        minorUnit: currency.minorUnit,
+      );
       return ValidationFailure(
         'Expense allocations must equal the expense total '
-        '(expected $amountMinor, got $sum).',
+        '(expected $expected, got $got).',
       );
     }
     return null;

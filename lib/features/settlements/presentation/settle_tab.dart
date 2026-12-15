@@ -6,6 +6,8 @@ import 'package:travelsplit/app/router/app_routes.dart';
 import 'package:travelsplit/core/currency/format_money_ref.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/core/time/date_display.dart';
+import 'package:travelsplit/core/widgets/list_query_bar.dart';
 import 'package:travelsplit/core/widgets/multi_line_list_subtitle.dart';
 import 'package:travelsplit/features/balances/presentation/balances_providers.dart';
 import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
@@ -161,62 +163,80 @@ class _SettleTabState extends ConsumerState<SettleTab> {
           ),
           error: (error, _) => Text(failureMessage(error)),
           data: (settlements) {
-            final filtered = [
+            final byCurrency = [
               for (final s in settlements)
                 if (s.currencyCode == selected) s,
             ];
-            if (filtered.isEmpty) {
+            if (byCurrency.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(l10n.settleHistoryEmpty),
               );
             }
+
+            final sorted = [...byCurrency]
+              ..sort((a, b) => b.settlementDate.compareTo(a.settlementDate));
+
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final settlement in filtered)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    isThreeLine: true,
-                    title: Text(
-                      l10n.settleTransferPair(
-                        nameById[settlement.fromParticipantId] ??
-                            settlement.fromParticipantId,
-                        nameById[settlement.toParticipantId] ??
-                            settlement.toParticipantId,
-                      ),
-                    ),
-                    subtitle: MultiLineListSubtitle(
-                      lines: [
-                        money(settlement.amountMinor),
-                        settlement.settlementDate.toIso(),
-                        if (settlement.note != null &&
-                            settlement.note!.trim().isNotEmpty)
-                          settlement.note!,
-                        l10n.settleRecordedLabel,
-                      ],
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (value) async {
-                        if (value == 'edit') {
-                          await context.push(
-                            AppRoutes.settlementEdit(trip.id, settlement.id),
-                          );
-                          _invalidate(ref, trip.id);
-                        } else if (value == 'delete') {
-                          await _deleteSettlement(context, ref, settlement);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'edit',
-                          child: Text(l10n.commonEdit),
+                for (var index = 0; index < sorted.length; index++)
+                  Builder(
+                    builder: (context) {
+                      final settlement = sorted[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        isThreeLine: true,
+                        leading: NumberedListBadge(number: index + 1),
+                        title: Text(
+                          l10n.settleTransferPair(
+                            nameById[settlement.fromParticipantId] ??
+                                settlement.fromParticipantId,
+                            nameById[settlement.toParticipantId] ??
+                                settlement.toParticipantId,
+                          ),
                         ),
-                        PopupMenuItem(
-                          value: 'delete',
-                          child: Text(l10n.commonDelete),
+                        subtitle: MultiLineListSubtitle(
+                          lines: [
+                            money(settlement.amountMinor),
+                            DateDisplay.format(settlement.settlementDate),
+                            if (settlement.note != null &&
+                                settlement.note!.trim().isNotEmpty)
+                              settlement.note!,
+                            l10n.settleRecordedLabel,
+                          ],
                         ),
-                      ],
-                    ),
+                        trailing: PopupMenuButton<String>(
+                          onSelected: (value) async {
+                            if (value == 'edit') {
+                              await context.push(
+                                AppRoutes.settlementEdit(
+                                  trip.id,
+                                  settlement.id,
+                                ),
+                              );
+                              _invalidate(ref, trip.id);
+                            } else if (value == 'delete') {
+                              await _deleteSettlement(
+                                context,
+                                ref,
+                                settlement,
+                              );
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: 'edit',
+                              child: Text(l10n.commonEdit),
+                            ),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text(l10n.commonDelete),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
               ],
             );

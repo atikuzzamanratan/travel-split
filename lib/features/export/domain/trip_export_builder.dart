@@ -1,5 +1,6 @@
 import 'package:travelsplit/core/currency/money_format.dart';
 import 'package:travelsplit/core/currency/supported_currencies.dart';
+import 'package:travelsplit/core/time/date_display.dart';
 import 'package:travelsplit/features/balances/domain/balance_models.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
 import 'package:travelsplit/features/export/domain/csv_codec.dart';
@@ -198,10 +199,12 @@ final class TripExportBuilder {
       buffer.writeln(labels.noExpenses);
     } else {
       for (final expense in expenses) {
-        final payer =
-            nameById[expense.payerParticipantId] ?? expense.payerParticipantId;
+        final payer = expense.payerParticipantId == null
+            ? 'common_fund'
+            : (nameById[expense.payerParticipantId!] ??
+                  expense.payerParticipantId!);
         final line =
-            '- ${expense.expenseDate.toIso()} · ${expense.title} · '
+            '- ${DateDisplay.formatWithTime(expense.expenseDate, expense.expenseTimeMinutes)} · ${expense.title} · '
             '${money(expense.amountMinor, currencyCode: expense.currencyCode)} · $payer';
         buffer.writeln(line);
         if (includeNotes &&
@@ -244,6 +247,7 @@ final class TripExportBuilder {
   }) {
     final header = <Object?>[
       'date',
+      'time',
       'title',
       'category',
       'payer',
@@ -257,9 +261,13 @@ final class TripExportBuilder {
       for (final expense in expenses)
         [
           expense.expenseDate.toIso(),
+          expense.timeLabel,
           expense.title,
           categoryById[expense.categoryId] ?? expense.categoryId,
-          nameById[expense.payerParticipantId] ?? expense.payerParticipantId,
+          expense.payerParticipantId == null
+              ? 'common_fund'
+              : (nameById[expense.payerParticipantId!] ??
+                    expense.payerParticipantId!),
           money(expense.amountMinor, currencyCode: expense.currencyCode),
           expense.currencyCode,
           expense.splitMethod.name,

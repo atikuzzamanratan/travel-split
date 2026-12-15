@@ -1,4 +1,5 @@
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 
 enum TripStatus { active, archived }
 
@@ -9,6 +10,7 @@ final class Trip {
     required this.currencyCode,
     required this.currencyMinorUnit,
     required this.status,
+    required this.fundingModel,
     required this.createdAt,
     required this.updatedAt,
     this.destination,
@@ -28,8 +30,11 @@ final class Trip {
   final String? notes;
   final String? coverImagePath;
   final TripStatus status;
+  final FundingModel fundingModel;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  bool get usesCommonFund => fundingModel == FundingModel.commonFund;
 
   Trip copyWith({
     String? name,
@@ -57,6 +62,7 @@ final class Trip {
           ? null
           : (coverImagePath ?? this.coverImagePath),
       status: status ?? this.status,
+      fundingModel: fundingModel,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

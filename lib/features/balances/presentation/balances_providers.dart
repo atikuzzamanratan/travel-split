@@ -4,10 +4,12 @@ import 'package:travelsplit/features/balances/domain/balance_models.dart';
 import 'package:travelsplit/features/balances/domain/multi_currency_balance_summary.dart';
 import 'package:travelsplit/features/balances/domain/trip_balance_calculator.dart';
 import 'package:travelsplit/features/expenses/presentation/expenses_providers.dart';
+import 'package:travelsplit/features/funds/presentation/funds_providers.dart';
 import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_suggestion.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_suggestion_calculator.dart';
 import 'package:travelsplit/features/settlements/presentation/settlements_providers.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
 const _balanceCalculator = TripBalanceCalculator();
@@ -43,12 +45,18 @@ final multiCurrencyBalanceSummaryProvider = FutureProvider.autoDispose
       final settlements = await ref.watch(
         settlementsByTripProvider(tripId).future,
       );
+      final deposits = await ref.watch(
+        fundDepositsByTripProvider(tripId).future,
+      );
+
+      final fundingModel = trip?.fundingModel ?? FundingModel.payAsYouGo;
 
       final codes = <String>{
         if (trip != null) trip.currencyCode,
         for (final currency in currencies) currency.currencyCode,
         for (final expense in expenses) expense.currencyCode,
         for (final settlement in settlements) settlement.currencyCode,
+        for (final deposit in deposits) deposit.currencyCode,
       };
 
       final byCurrency = <String, TripBalanceSummary>{};
@@ -57,6 +65,16 @@ final multiCurrencyBalanceSummaryProvider = FutureProvider.autoDispose
       for (final code in codes) {
         final result = _balanceCalculator.calculate(
           participantIds: participantIds,
+          fundingModel: fundingModel,
+          deposits: [
+            for (final d in deposits)
+              if (d.currencyCode == code)
+                DepositInput(
+                  id: d.id,
+                  participantId: d.participantId,
+                  amountMinor: d.amountMinor,
+                ),
+          ],
           expenses: [
             for (final e in expenses)
               if (e.currencyCode == code)

@@ -11,10 +11,21 @@ abstract final class AppRoutes {
 
   static String tripEdit(String tripId) => '/trips/$tripId/edit';
 
+  static String tripSettings(String tripId) => '/trips/$tripId/settings';
+
   static String expenseNew(String tripId) => '/trips/$tripId/expenses/new';
 
   static String expenseEdit(String tripId, String expenseId) =>
       '/trips/$tripId/expenses/$expenseId/edit';
+
+  static String fundDepositNew(String tripId) =>
+      '/trips/$tripId/fund-deposits/new';
+
+  static String fundDepositEdit(String tripId, String depositId) =>
+      '/trips/$tripId/fund-deposits/$depositId/edit';
+
+  static String participantDetail(String tripId, String participantId) =>
+      '/trips/$tripId/people/$participantId';
 
   static String settlementNew(
     String tripId, {

@@ -11,6 +11,10 @@ This document is authoritative for calculation behavior. Implement tests before 
 - Do not convert between currencies in MVP.
 
 ## 2. Core definitions
+
+Each trip has an immutable **funding model** chosen at create time: `payAsYouGo` (default) or `commonFund`.
+
+### 2.1 Pay as you go
 For participant `i`:
 - `paid_i` = sum of expense amounts paid by participant i.
 - `share_i` = sum of expense allocations assigned to participant i.
@@ -18,10 +22,32 @@ For participant `i`:
 - `settlement_received_i` = total settlements received by i.
 - `net_i = paid_i - share_i + settlement_sent_i - settlement_received_i`.
 
-Interpretation:
-- `net_i > 0`: participant should receive money.
-- `net_i < 0`: participant owes money.
-- `net_i = 0`: participant is settled.
+### 2.2 Common fund
+Members deposit into a shared pot; expenses are paid from the pot (no individual payer).
+
+For participant `i`:
+- `deposited_i` = sum of fund deposits by participant i.
+- `share_i` = sum of expense allocations assigned to participant i (same split methods as pay-as-you-go).
+- Settlements use the same sent/received rules as above.
+
+Pot (informational, per currency):
+- `pot_remaining = sum(deposits) - sum(expenses)`.
+- Soft-warn in UI if an expense would make the pot negative; do not hard-block MVP.
+
+To keep `sum(net) == 0` when the pot is not empty:
+- If `pot_remaining > 0`, allocate that leftover back to depositors in proportion to deposits (largest-remainder) as `pot_return_i` (unused deposit credit).
+- If `pot_remaining < 0`, allocate the deficit as extra `share_i` in proportion to existing shares (or equally if nobody has a share yet).
+
+Then:
+- `paid_i` / `deposited_i` = gross deposits (unchanged for display).
+- `pot_return_i` / unused fund credit = this member’s share of money still in the pot (shown in UI as “Still in fund”).
+- `net_i = deposited_i - pot_return_i - share_i + settlement_sent_i - settlement_received_i`.
+
+Interpretation (both modes):
+- `net_i > 0`: participant should receive money **from other members**.
+- `net_i < 0`: participant owes money **to other members**.
+- `net_i = 0`: participant is settled with others.
+- Money counted in `pot_return_i` is still in the shared fund, not a person-to-person debt.
 
 Across all participants, the sum of net balances must equal zero. This is a mandatory invariant.
 

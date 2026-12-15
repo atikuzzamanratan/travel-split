@@ -275,20 +275,26 @@ abstract class AppLocalizations {
   /// No description provided for @tripDeleteAction.
   ///
   /// In en, this message translates to:
-  /// **'Delete'**
+  /// **'Delete permanently'**
   String get tripDeleteAction;
 
   /// No description provided for @tripDeleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this trip?'**
+  /// **'Delete this trip permanently?'**
   String get tripDeleteTitle;
 
   /// No description provided for @tripDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes the trip and all its people, expenses, and settlements from this phone.'**
+  /// **'This permanently removes the trip and all people, expenses, deposits, and settlements from this phone. This cannot be undone.'**
   String get tripDeleteBody;
+
+  /// No description provided for @tripDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get tripDeleteConfirm;
 
   /// No description provided for @tripArchivedMessage.
   ///
@@ -305,7 +311,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripDeletedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Trip deleted.'**
+  /// **'Trip permanently deleted.'**
   String get tripDeletedMessage;
 
   /// No description provided for @tripStatusArchived.
@@ -344,11 +350,305 @@ abstract class AppLocalizations {
   /// **'Total Days: {count}'**
   String tripCardTotalDays(String count);
 
+  /// No description provided for @tripCardDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String tripCardDaysCount(String count);
+
   /// No description provided for @tripCardCurrencyLabel.
   ///
   /// In en, this message translates to:
   /// **'Currency'**
   String get tripCardCurrencyLabel;
+
+  /// No description provided for @tripCardMembersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get tripCardMembersLabel;
+
+  /// No description provided for @tripSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip settings'**
+  String get tripSettingsTitle;
+
+  /// No description provided for @tripSettingsEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit trip details'**
+  String get tripSettingsEditDetails;
+
+  /// No description provided for @tripSettingsCurrenciesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies'**
+  String get tripSettingsCurrenciesSection;
+
+  /// No description provided for @tripSettingsCurrenciesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each trip can use its own currencies. Add codes used on this trip only.'**
+  String get tripSettingsCurrenciesHint;
+
+  /// No description provided for @fundHolderSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund holder'**
+  String get fundHolderSectionTitle;
+
+  /// No description provided for @fundHolderSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The person accountable for spending from the common fund. Only one holder at a time.'**
+  String get fundHolderSectionHint;
+
+  /// No description provided for @fundHolderCurrentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current holder'**
+  String get fundHolderCurrentLabel;
+
+  /// No description provided for @fundHolderUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned yet'**
+  String get fundHolderUnassigned;
+
+  /// No description provided for @fundHolderAssignCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign holder'**
+  String get fundHolderAssignCta;
+
+  /// No description provided for @fundHolderTransferCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer holder'**
+  String get fundHolderTransferCta;
+
+  /// No description provided for @fundHolderPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose fund holder'**
+  String get fundHolderPickTitle;
+
+  /// No description provided for @fundHolderAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund holder updated.'**
+  String get fundHolderAssigned;
+
+  /// No description provided for @fundHolderHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holder history'**
+  String get fundHolderHistoryTitle;
+
+  /// No description provided for @fundHolderHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No holder history yet.'**
+  String get fundHolderHistoryEmpty;
+
+  /// No description provided for @fundHolderHistoryAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get fundHolderHistoryAssigned;
+
+  /// No description provided for @fundHolderHistoryTransferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred from {name}'**
+  String fundHolderHistoryTransferred(String name);
+
+  /// No description provided for @fundHolderSameMember.
+  ///
+  /// In en, this message translates to:
+  /// **'That member is already the fund holder.'**
+  String get fundHolderSameMember;
+
+  /// No description provided for @tripFundingModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Funding model'**
+  String get tripFundingModelLabel;
+
+  /// No description provided for @tripFundingModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how this trip pays for shared costs. You cannot change this later.'**
+  String get tripFundingModelHint;
+
+  /// No description provided for @tripFundingModelLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Funding model is locked for this trip.'**
+  String get tripFundingModelLockedHint;
+
+  /// No description provided for @fundingModelPayAsYouGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay as you go'**
+  String get fundingModelPayAsYouGo;
+
+  /// No description provided for @fundingModelCommonFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Common fund'**
+  String get fundingModelCommonFund;
+
+  /// No description provided for @tripCardFundingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Funding'**
+  String get tripCardFundingLabel;
+
+  /// No description provided for @fundDepositAddCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add deposit'**
+  String get fundDepositAddCta;
+
+  /// No description provided for @fundDepositCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to fund'**
+  String get fundDepositCreateTitle;
+
+  /// No description provided for @fundDepositEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit deposit'**
+  String get fundDepositEditTitle;
+
+  /// No description provided for @fundDepositMemberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who deposited?'**
+  String get fundDepositMemberLabel;
+
+  /// No description provided for @fundDepositSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit saved.'**
+  String get fundDepositSaved;
+
+  /// No description provided for @fundDepositDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit deleted.'**
+  String get fundDepositDeleted;
+
+  /// No description provided for @fundDepositDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this deposit?'**
+  String get fundDepositDeleteTitle;
+
+  /// No description provided for @fundDepositDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The common fund balance will update.'**
+  String get fundDepositDeleteBody;
+
+  /// No description provided for @fundDepositListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund deposits'**
+  String get fundDepositListTitle;
+
+  /// No description provided for @fundDepositEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deposits yet. Add money to the shared pot.'**
+  String get fundDepositEmpty;
+
+  /// No description provided for @fundPotRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining fund: {amount}'**
+  String fundPotRemaining(String amount);
+
+  /// No description provided for @fundTotalDepositLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Deposit'**
+  String get fundTotalDepositLabel;
+
+  /// No description provided for @fundTotalExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expense'**
+  String get fundTotalExpenseLabel;
+
+  /// No description provided for @fundRemainingFundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Fund'**
+  String get fundRemainingFundLabel;
+
+  /// No description provided for @fundPotLowWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This expense is larger than the pot remaining.'**
+  String get fundPotLowWarning;
+
+  /// No description provided for @expensePaidFromFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from common fund'**
+  String get expensePaidFromFund;
+
+  /// No description provided for @overviewBalanceExplainCommonFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement with others = deposited − still in fund − expense share + sent − received. Money still in the shared fund is not owed between people.'**
+  String get overviewBalanceExplainCommonFund;
+
+  /// No description provided for @balanceBreakdownCommonFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited {paid} · Still in fund {credit} · Expense share {share} · Sent {sent} · Received {received}'**
+  String balanceBreakdownCommonFund(
+    String paid,
+    String credit,
+    String share,
+    String sent,
+    String received,
+  );
+
+  /// No description provided for @balanceUnusedFundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Still in fund'**
+  String get balanceUnusedFundLabel;
+
+  /// No description provided for @balanceExpenseShareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense share'**
+  String get balanceExpenseShareLabel;
+
+  /// No description provided for @balanceSettlementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement with others'**
+  String get balanceSettlementLabel;
+
+  /// No description provided for @commonFundBalanceExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Still in fund is your share of money left in the pot. Settlement is only what you owe or should receive from other members.'**
+  String get commonFundBalanceExplain;
+
+  /// No description provided for @commonFundBalanceFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited − still in fund − expense share + sent − received'**
+  String get commonFundBalanceFormula;
 
   /// No description provided for @tripsHomeSubtitle.
   ///
@@ -456,6 +756,36 @@ abstract class AppLocalizations {
     String sent,
     String received,
   );
+
+  /// No description provided for @balancePaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get balancePaidLabel;
+
+  /// No description provided for @balanceDepositedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited'**
+  String get balanceDepositedLabel;
+
+  /// No description provided for @balanceShareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get balanceShareLabel;
+
+  /// No description provided for @balanceSentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get balanceSentLabel;
+
+  /// No description provided for @balanceReceivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get balanceReceivedLabel;
 
   /// No description provided for @settleHint.
   ///
@@ -1440,6 +1770,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share'**
   String get commonShare;
+
+  /// No description provided for @listSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get listSortLabel;
+
+  /// No description provided for @listFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get listFilterLabel;
+
+  /// No description provided for @listFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get listFilterAll;
+
+  /// No description provided for @listResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {total}'**
+  String listResultCount(String shown, String total);
+
+  /// No description provided for @listSortDateNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Date (newest)'**
+  String get listSortDateNewest;
+
+  /// No description provided for @listSortDateOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Date (oldest)'**
+  String get listSortDateOldest;
+
+  /// No description provided for @listSortAmountHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (high → low)'**
+  String get listSortAmountHigh;
+
+  /// No description provided for @listSortAmountLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (low → high)'**
+  String get listSortAmountLow;
+
+  /// No description provided for @listSortNameAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (A → Z)'**
+  String get listSortNameAsc;
+
+  /// No description provided for @listSortNameDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (Z → A)'**
+  String get listSortNameDesc;
+
+  /// No description provided for @listFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get listFilterActive;
+
+  /// No description provided for @listFilterLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get listFilterLeft;
+
+  /// No description provided for @listFilterNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match this filter.'**
+  String get listFilterNoMatch;
+
+  /// No description provided for @participantDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Member details'**
+  String get participantDetailTitle;
+
+  /// No description provided for @participantDetailProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get participantDetailProfile;
+
+  /// No description provided for @participantDetailPaidExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by this member'**
+  String get participantDetailPaidExpenses;
+
+  /// No description provided for @participantDetailSharedExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses shared'**
+  String get participantDetailSharedExpenses;
+
+  /// No description provided for @participantDetailSettlements.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments involving this member'**
+  String get participantDetailSettlements;
+
+  /// No description provided for @participantDetailNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet.'**
+  String get participantDetailNone;
+
+  /// No description provided for @participantNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This person was not found on the trip.'**
+  String get participantNotFound;
 }
 
 class _AppLocalizationsDelegate

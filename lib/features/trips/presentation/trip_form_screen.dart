@@ -9,11 +9,13 @@ import 'package:travelsplit/core/currency/currency_definition.dart';
 import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/core/time/date_display.dart';
 import 'package:travelsplit/core/time/date_only.dart';
 import 'package:travelsplit/core/widgets/form_layout.dart';
 import 'package:travelsplit/core/widgets/unsaved_changes_scope.dart';
 import 'package:travelsplit/features/settings/presentation/settings_providers.dart';
 import 'package:travelsplit/features/trips/data/trip_cover_store.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
 import 'package:travelsplit/features/trips/domain/trip_currency.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
@@ -37,6 +39,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   final _picker = ImagePicker();
 
   CurrencyDefinition _currency = CurrencyDefinition.bdt;
+  FundingModel _fundingModel = FundingModel.payAsYouGo;
   DateOnly? _startDate;
   DateOnly? _endDate;
   Trip? _existing;
@@ -94,6 +97,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
           _destinationController.text = trip.destination ?? '';
           _notesController.text = trip.notes ?? '';
           _currency = SupportedCurrencies.byCode(trip.currencyCode);
+          _fundingModel = trip.fundingModel;
           _startDate = trip.startDate;
           _endDate = trip.endDate;
           _coverPath = trip.coverImagePath;
@@ -264,6 +268,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
               notes: notes.isEmpty ? null : notes,
               coverImagePath: _clearCover ? null : _coverPath,
               status: _existing!.status,
+              fundingModel: _existing!.fundingModel,
               createdAt: _existing!.createdAt,
               updatedAt: _existing!.updatedAt,
             ),
@@ -272,6 +277,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             name: _nameController.text.trim(),
             currencyCode: _currency.code,
             currencyMinorUnit: _currency.minorUnit,
+            fundingModel: _fundingModel,
             destination: destination.isEmpty ? null : destination,
             startDate: _startDate,
             endDate: _endDate,
@@ -472,6 +478,57 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                 ),
               ),
             ),
+            FormLayout.fieldGap,
+            Text(
+              l10n.tripFundingModelLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              widget.isEditing
+                  ? l10n.tripFundingModelLockedHint
+                  : l10n.tripFundingModelHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (widget.isEditing)
+              InputChip(
+                avatar: Icon(
+                  _fundingModel == FundingModel.commonFund
+                      ? Icons.savings_outlined
+                      : Icons.payments_outlined,
+                  size: 18,
+                ),
+                label: Text(
+                  _fundingModel == FundingModel.commonFund
+                      ? l10n.fundingModelCommonFund
+                      : l10n.fundingModelPayAsYouGo,
+                ),
+              )
+            else
+              SegmentedButton<FundingModel>(
+                segments: [
+                  ButtonSegment(
+                    value: FundingModel.payAsYouGo,
+                    label: Text(l10n.fundingModelPayAsYouGo),
+                    icon: const Icon(Icons.payments_outlined),
+                  ),
+                  ButtonSegment(
+                    value: FundingModel.commonFund,
+                    label: Text(l10n.fundingModelCommonFund),
+                    icon: const Icon(Icons.savings_outlined),
+                  ),
+                ],
+                selected: {_fundingModel},
+                onSelectionChanged: (selected) {
+                  setState(() {
+                    _fundingModel = selected.first;
+                    _dirty = true;
+                  });
+                },
+              ),
             if (widget.isEditing) ...[
               const SizedBox(height: 16),
               Text(
@@ -539,7 +596,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             FormLayout.fieldGap,
             FormDateField(
               label: l10n.tripStartDateLabel,
-              value: _startDate?.toIso() ?? l10n.commonOptional,
+              value: _startDate == null
+                  ? l10n.commonOptional
+                  : DateDisplay.format(_startDate!),
               onPick: () => _pickDate(isStart: true),
               onClear: _startDate == null
                   ? null
@@ -551,7 +610,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             FormLayout.fieldGap,
             FormDateField(
               label: l10n.tripEndDateLabel,
-              value: _endDate?.toIso() ?? l10n.commonOptional,
+              value: _endDate == null
+                  ? l10n.commonOptional
+                  : DateDisplay.format(_endDate!),
               helperText: l10n.tripEndDateHint,
               onPick: () => _pickDate(isStart: false),
               onClear: _endDate == null

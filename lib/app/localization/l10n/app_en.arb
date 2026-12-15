@@ -29,12 +29,13 @@
   "tripNotFound": "This trip was not found.",
   "tripArchiveAction": "Archive",
   "tripRestoreAction": "Restore",
-  "tripDeleteAction": "Delete",
-  "tripDeleteTitle": "Delete this trip?",
-  "tripDeleteBody": "This removes the trip and all its people, expenses, and settlements from this phone.",
+  "tripDeleteAction": "Delete permanently",
+  "tripDeleteTitle": "Delete this trip permanently?",
+  "tripDeleteBody": "This permanently removes the trip and all people, expenses, deposits, and settlements from this phone. This cannot be undone.",
+  "tripDeleteConfirm": "Delete permanently",
   "tripArchivedMessage": "Trip archived.",
   "tripRestoredMessage": "Trip restored.",
-  "tripDeletedMessage": "Trip deleted.",
+  "tripDeletedMessage": "Trip permanently deleted.",
   "tripStatusArchived": "Archived",
   "tripStatusActive": "Active",
   "tripStatusChange": "Change status",
@@ -46,7 +47,79 @@
       "count": { "type": "String" }
     }
   },
+  "tripCardDaysCount": "{count} days",
+  "@tripCardDaysCount": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
   "tripCardCurrencyLabel": "Currency",
+  "tripCardMembersLabel": "Members",
+  "tripSettingsTitle": "Trip settings",
+  "tripSettingsEditDetails": "Edit trip details",
+  "tripSettingsCurrenciesSection": "Currencies",
+  "tripSettingsCurrenciesHint": "Each trip can use its own currencies. Add codes used on this trip only.",
+  "fundHolderSectionTitle": "Fund holder",
+  "fundHolderSectionHint": "The person accountable for spending from the common fund. Only one holder at a time.",
+  "fundHolderCurrentLabel": "Current holder",
+  "fundHolderUnassigned": "Not assigned yet",
+  "fundHolderAssignCta": "Assign holder",
+  "fundHolderTransferCta": "Transfer holder",
+  "fundHolderPickTitle": "Choose fund holder",
+  "fundHolderAssigned": "Fund holder updated.",
+  "fundHolderHistoryTitle": "Holder history",
+  "fundHolderHistoryEmpty": "No holder history yet.",
+  "fundHolderHistoryAssigned": "Assigned",
+  "fundHolderHistoryTransferred": "Transferred from {name}",
+  "@fundHolderHistoryTransferred": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "fundHolderSameMember": "That member is already the fund holder.",
+  "tripFundingModelLabel": "Funding model",
+  "tripFundingModelHint": "Choose how this trip pays for shared costs. You cannot change this later.",
+  "tripFundingModelLockedHint": "Funding model is locked for this trip.",
+  "fundingModelPayAsYouGo": "Pay as you go",
+  "fundingModelCommonFund": "Common fund",
+  "tripCardFundingLabel": "Funding",
+  "fundDepositAddCta": "Add deposit",
+  "fundDepositCreateTitle": "Add to fund",
+  "fundDepositEditTitle": "Edit deposit",
+  "fundDepositMemberLabel": "Who deposited?",
+  "fundDepositSaved": "Deposit saved.",
+  "fundDepositDeleted": "Deposit deleted.",
+  "fundDepositDeleteTitle": "Delete this deposit?",
+  "fundDepositDeleteBody": "The common fund balance will update.",
+  "fundDepositListTitle": "Fund deposits",
+  "fundDepositEmpty": "No deposits yet. Add money to the shared pot.",
+  "fundPotRemaining": "Remaining fund: {amount}",
+  "@fundPotRemaining": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "fundTotalDepositLabel": "Total Deposit",
+  "fundTotalExpenseLabel": "Total Expense",
+  "fundRemainingFundLabel": "Remaining Fund",
+  "fundPotLowWarning": "This expense is larger than the pot remaining.",
+  "expensePaidFromFund": "Paid from common fund",
+  "overviewBalanceExplainCommonFund": "Settlement with others = deposited − still in fund − expense share + sent − received. Money still in the shared fund is not owed between people.",
+  "balanceBreakdownCommonFund": "Deposited {paid} · Still in fund {credit} · Expense share {share} · Sent {sent} · Received {received}",
+  "@balanceBreakdownCommonFund": {
+    "placeholders": {
+      "paid": { "type": "String" },
+      "credit": { "type": "String" },
+      "share": { "type": "String" },
+      "sent": { "type": "String" },
+      "received": { "type": "String" }
+    }
+  },
+  "balanceUnusedFundLabel": "Still in fund",
+  "balanceExpenseShareLabel": "Expense share",
+  "balanceSettlementLabel": "Settlement with others",
+  "commonFundBalanceExplain": "Still in fund is your share of money left in the pot. Settlement is only what you owe or should receive from other members.",
+  "commonFundBalanceFormula": "Deposited − still in fund − expense share + sent − received",
   "tripsHomeSubtitle": "Your trips and shared costs, offline.",
   "unsavedChangesTitle": "Discard changes?",
   "unsavedChangesBody": "You have unsaved input. If you leave now, those changes will be lost.",
@@ -88,6 +161,11 @@
       "received": { "type": "String" }
     }
   },
+  "balancePaidLabel": "Paid",
+  "balanceDepositedLabel": "Deposited",
+  "balanceShareLabel": "Share",
+  "balanceSentLabel": "Sent",
+  "balanceReceivedLabel": "Received",
   "settleHint": "Suggestions help you track who pays whom. Real money moves outside the app.",
   "settleSuggestionsTitle": "Suggested payments",
   "settleSuggestionsEmpty": "Everyone is settled. Nice!",
@@ -299,5 +377,31 @@
   "commonDelete": "Delete",
   "commonContinue": "Continue",
   "commonOptional": "Optional",
-  "commonShare": "Share"
+  "commonShare": "Share",
+  "listSortLabel": "Sort",
+  "listFilterLabel": "Filter",
+  "listFilterAll": "All",
+  "listResultCount": "Showing {shown} of {total}",
+  "@listResultCount": {
+    "placeholders": {
+      "shown": { "type": "String" },
+      "total": { "type": "String" }
+    }
+  },
+  "listSortDateNewest": "Date (newest)",
+  "listSortDateOldest": "Date (oldest)",
+  "listSortAmountHigh": "Amount (high → low)",
+  "listSortAmountLow": "Amount (low → high)",
+  "listSortNameAsc": "Name (A → Z)",
+  "listSortNameDesc": "Name (Z → A)",
+  "listFilterActive": "Active",
+  "listFilterLeft": "Left",
+  "listFilterNoMatch": "No items match this filter.",
+  "participantDetailTitle": "Member details",
+  "participantDetailProfile": "Profile",
+  "participantDetailPaidExpenses": "Paid by this member",
+  "participantDetailSharedExpenses": "Expenses shared",
+  "participantDetailSettlements": "Payments involving this member",
+  "participantDetailNone": "None yet.",
+  "participantNotFound": "This person was not found on the trip."
 }

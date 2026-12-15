@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travelsplit/app/router/app_routes.dart';
 import 'package:travelsplit/features/expenses/presentation/expense_form_screen.dart';
+import 'package:travelsplit/features/funds/presentation/fund_deposit_form_screen.dart';
 import 'package:travelsplit/features/home/presentation/home_shell.dart';
+import 'package:travelsplit/features/participants/presentation/participant_detail_screen.dart';
 import 'package:travelsplit/features/settings/presentation/about_screen.dart';
 import 'package:travelsplit/features/settings/presentation/privacy_screen.dart';
 import 'package:travelsplit/features/settings/presentation/settings_screen.dart';
@@ -11,6 +13,7 @@ import 'package:travelsplit/features/settlements/presentation/settlement_form_sc
 import 'package:travelsplit/features/trips/presentation/archived_trips_screen.dart';
 import 'package:travelsplit/features/trips/presentation/trip_detail_screen.dart';
 import 'package:travelsplit/features/trips/presentation/trip_form_screen.dart';
+import 'package:travelsplit/features/trips/presentation/trip_settings_screen.dart';
 import 'package:travelsplit/features/trips/presentation/trips_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -63,6 +66,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         },
                       ),
                       GoRoute(
+                        path: 'settings',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        name: 'trip-settings',
+                        builder: (context, state) {
+                          final tripId = state.pathParameters['tripId']!;
+                          return TripSettingsScreen(tripId: tripId);
+                        },
+                      ),
+                      GoRoute(
                         path: 'expenses/new',
                         parentNavigatorKey: _rootNavigatorKey,
                         name: 'expense-new',
@@ -81,6 +93,42 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           return ExpenseFormScreen(
                             tripId: tripId,
                             expenseId: expenseId,
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: 'people/:participantId',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        name: 'participant-detail',
+                        builder: (context, state) {
+                          final tripId = state.pathParameters['tripId']!;
+                          final participantId =
+                              state.pathParameters['participantId']!;
+                          return ParticipantDetailScreen(
+                            tripId: tripId,
+                            participantId: participantId,
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: 'fund-deposits/new',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        name: 'fund-deposit-new',
+                        builder: (context, state) {
+                          final tripId = state.pathParameters['tripId']!;
+                          return FundDepositFormScreen(tripId: tripId);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'fund-deposits/:depositId/edit',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        name: 'fund-deposit-edit',
+                        builder: (context, state) {
+                          final tripId = state.pathParameters['tripId']!;
+                          final depositId = state.pathParameters['depositId']!;
+                          return FundDepositFormScreen(
+                            tripId: tripId,
+                            depositId: depositId,
                           );
                         },
                       ),

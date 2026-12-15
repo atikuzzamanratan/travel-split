@@ -8,6 +8,7 @@ import 'package:travelsplit/core/currency/money_format.dart';
 import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/core/time/date_display.dart';
 import 'package:travelsplit/core/time/date_only.dart';
 import 'package:travelsplit/core/widgets/form_layout.dart';
 import 'package:travelsplit/core/widgets/unsaved_changes_scope.dart';
@@ -460,7 +461,7 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
             FormLayout.fieldGap,
             FormDateField(
               label: l10n.expenseDateLabel,
-              value: _date.toIso(),
+              value: DateDisplay.format(_date),
               onPick: () async {
                 final picked = await showDatePicker(
                   context: context,

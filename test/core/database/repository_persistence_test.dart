@@ -11,7 +11,9 @@ import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
 import 'package:travelsplit/features/participants/data/drift_participant_repository.dart';
 import 'package:travelsplit/features/settlements/data/drift_settlement_repository.dart';
+import 'package:travelsplit/features/funds/data/drift_fund_deposit_repository.dart';
 import 'package:travelsplit/features/trips/data/drift_trip_repository.dart';
+import 'package:travelsplit/features/trips/domain/funding_model.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
 
 void main() {
@@ -22,6 +24,7 @@ void main() {
     late DriftExpenseRepository expenses;
     late DriftExpenseCategoryRepository categories;
     late DriftSettlementRepository settlements;
+    late DriftFundDepositRepository deposits;
 
     setUp(() {
       db = AppDatabase.forExecutor(NativeDatabase.memory());
@@ -30,6 +33,7 @@ void main() {
       expenses = DriftExpenseRepository(db);
       categories = DriftExpenseCategoryRepository(db);
       settlements = DriftSettlementRepository(db);
+      deposits = DriftFundDepositRepository(db);
     });
 
     tearDown(() async {
@@ -48,10 +52,13 @@ void main() {
         name: 'Cox Trip',
         currencyCode: 'BDT',
         currencyMinorUnit: 2,
+        fundingModel: FundingModel.commonFund,
         destination: "Cox's Bazar",
       );
       expect(created.isSuccess, isTrue);
-      final tripId = created.valueOrNull!.id;
+      final trip = created.valueOrNull!;
+      expect(trip.fundingModel, FundingModel.commonFund);
+      final tripId = trip.id;
 
       final archived = await trips.archive(tripId);
       expect(archived.valueOrNull!.status, TripStatus.archived);
@@ -114,6 +121,54 @@ void main() {
         reloaded.allocations.fold<int>(0, (s, x) => s + x.amountMinor),
         1000,
       );
+    });
+
+    test('common fund deposits and pot-paid expenses persist', () async {
+      final trip = (await trips.create(
+        name: 'Fund Trip',
+        currencyCode: 'BDT',
+        currencyMinorUnit: 2,
+        fundingModel: FundingModel.commonFund,
+      )).valueOrNull!;
+      expect(trip.fundingModel, FundingModel.commonFund);
+
+      final a = (await participants.add(
+        tripId: trip.id,
+        displayName: 'A',
+      )).valueOrNull!;
+      final b = (await participants.add(
+        tripId: trip.id,
+        displayName: 'B',
+      )).valueOrNull!;
+
+      final deposit = (await deposits.create(
+        tripId: trip.id,
+        participantId: a.id,
+        amountMinor: 5000,
+        currencyCode: 'BDT',
+        depositDate: DateOnly(2026, 12, 15),
+      )).valueOrNull!;
+      expect(deposit.amountMinor, 5000);
+
+      final expense = (await expenses.create(
+        tripId: trip.id,
+        title: 'Taxi',
+        amountMinor: 2000,
+        currencyCode: 'BDT',
+        expenseDate: DateOnly(2026, 12, 16),
+        categoryId: 'transport',
+        payerParticipantId: null,
+        splitMethod: SplitMethod.equal,
+        allocations: [
+          SplitAllocation(participantId: a.id, amountMinor: 1000),
+          SplitAllocation(participantId: b.id, amountMinor: 1000),
+        ],
+      )).valueOrNull!;
+      expect(expense.payerParticipantId, isNull);
+      expect(expense.paidFromFund, isTrue);
+
+      final listed = (await deposits.listByTrip(trip.id)).valueOrNull!;
+      expect(listed, hasLength(1));
     });
 
     test('rejects expense allocations that do not sum to total', () async {
@@ -267,8 +322,8 @@ void main() {
       },
     );
 
-    test('schema version is 3', () {
-      expect(db.schemaVersion, 4);
+    test('schema version is 7', () {
+      expect(db.schemaVersion, 7);
     });
   });
 

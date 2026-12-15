@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/core/currency/supported_currencies.dart';
-import 'package:travelsplit/core/time/date_display.dart';
+import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
 import 'package:travelsplit/features/trips/presentation/trip_cover_image.dart';
+import 'package:travelsplit/features/trips/presentation/trip_info_details.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
 class TripListTile extends ConsumerWidget {
@@ -13,11 +14,13 @@ class TripListTile extends ConsumerWidget {
     required this.trip,
     required this.onTap,
     this.onToggleStatus,
+    this.onDelete,
   });
 
   final Trip trip;
   final VoidCallback onTap;
   final VoidCallback? onToggleStatus;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +28,8 @@ class TripListTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final currenciesAsync = ref.watch(tripCurrenciesProvider(trip.id));
     final tripCurrencies = currenciesAsync.asData?.value ?? [];
+    final membersAsync = ref.watch(participantsByTripProvider(trip.id));
+    final memberCount = membersAsync.asData?.value.length;
 
     final currencyMarks = <String>{
       if (tripCurrencies.isEmpty)
@@ -32,10 +37,7 @@ class TripListTile extends ConsumerWidget {
       for (final currency in tripCurrencies) currency.displayMark,
     }.join(' · ');
 
-    final dateRange = DateDisplay.range(trip.startDate, trip.endDate);
-    final totalDays = DateDisplay.inclusiveDays(trip.startDate, trip.endDate);
     final isArchived = trip.status == TripStatus.archived;
-    final destination = trip.destination?.trim();
 
     return Material(
       color: Colors.transparent,
@@ -78,85 +80,49 @@ class TripListTile extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              if (destination != null && destination.isNotEmpty)
-                _LabeledLine(
-                  label: l10n.tripCardPlaceLabel,
-                  value: destination,
-                ),
-              if (dateRange != null) ...[
-                const SizedBox(height: 8),
-                _LabeledLine(
-                  label: l10n.tripCardDatesLabel,
-                  value: dateRange,
-                ),
-              ],
-              if (totalDays != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.tripCardTotalDays('$totalDays'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              _LabeledLine(
-                label: l10n.tripCardCurrencyLabel,
-                value: currencyMarks,
+              TripInfoDetails(
+                trip: trip,
+                currencyMarks: currencyMarks,
+                variant: TripInfoVariant.home,
+                memberCount: memberCount,
               ),
-              if (onToggleStatus != null) ...[
+              if (onToggleStatus != null || onDelete != null) ...[
                 const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: onToggleStatus,
-                    icon: Icon(
-                      isArchived
-                          ? Icons.unarchive_outlined
-                          : Icons.archive_outlined,
-                      size: 18,
-                    ),
-                    label: Text(
-                      isArchived
-                          ? l10n.tripRestoreAction
-                          : l10n.tripArchiveAction,
-                    ),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (onToggleStatus != null)
+                      OutlinedButton.icon(
+                        onPressed: onToggleStatus,
+                        icon: Icon(
+                          isArchived
+                              ? Icons.unarchive_outlined
+                              : Icons.archive_outlined,
+                          size: 18,
+                        ),
+                        label: Text(
+                          isArchived
+                              ? l10n.tripRestoreAction
+                              : l10n.tripArchiveAction,
+                        ),
+                      ),
+                    if (onDelete != null)
+                      OutlinedButton.icon(
+                        onPressed: onDelete,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: theme.colorScheme.error,
+                          side: BorderSide(color: theme.colorScheme.error),
+                        ),
+                        icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                        label: Text(l10n.tripDeleteAction),
+                      ),
+                  ],
                 ),
               ],
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LabeledLine extends StatelessWidget {
-  const _LabeledLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return RichText(
-      text: TextSpan(
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurface,
-        ),
-        children: [
-          TextSpan(
-            text: '$label: ',
-            style: TextStyle(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          TextSpan(text: value),
-        ],
       ),
     );
   }

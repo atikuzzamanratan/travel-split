@@ -14,6 +14,8 @@ part 'app_database.g.dart';
     ExpensePhotos,
     Settlements,
     TripCurrencies,
+    FundDeposits,
+    FundHolderHistory,
     AppSettings,
   ],
 )
@@ -25,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forExecutor(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +66,45 @@ class AppDatabase extends _$AppDatabase {
           FROM expenses e
           INNER JOIN trips t ON t.id = e.trip_id
         ''');
+      }
+      if (from < 5) {
+        await m.addColumn(trips, trips.fundingModel);
+        await m.createTable(fundDeposits);
+        // Recreate expenses so payer_participant_id can be nullable.
+        await customStatement('PRAGMA foreign_keys = OFF');
+        await customStatement('''
+          CREATE TABLE expenses_new (
+            id TEXT NOT NULL PRIMARY KEY,
+            trip_id TEXT NOT NULL REFERENCES trips (id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            amount_minor INTEGER NOT NULL,
+            currency_code TEXT NOT NULL,
+            expense_date TEXT NOT NULL,
+            category_id TEXT NOT NULL REFERENCES expense_categories (id),
+            payer_participant_id TEXT NULL REFERENCES participants (id),
+            split_method TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'standard',
+            note TEXT NULL,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+          )
+        ''');
+        await customStatement('''
+          INSERT INTO expenses_new
+          SELECT id, trip_id, title, amount_minor, currency_code, expense_date,
+                 category_id, payer_participant_id, split_method, kind, note,
+                 created_at, updated_at
+          FROM expenses
+        ''');
+        await customStatement('DROP TABLE expenses');
+        await customStatement('ALTER TABLE expenses_new RENAME TO expenses');
+        await customStatement('PRAGMA foreign_keys = ON');
+      }
+      if (from < 6) {
+        await m.addColumn(expenses, expenses.expenseTimeMinutes);
+      }
+      if (from < 7) {
+        await m.createTable(fundHolderHistory);
       }
     },
     beforeOpen: (details) async {

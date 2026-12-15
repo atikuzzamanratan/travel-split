@@ -1,3 +1,5 @@
+import 'package:travelsplit/core/currency/money_format.dart';
+import 'package:travelsplit/core/currency/percent_parsing.dart';
 import 'package:travelsplit/core/errors/app_failure.dart';
 import 'package:travelsplit/core/errors/result.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
@@ -45,6 +47,8 @@ final class ExpenseSplitCalculator {
   Result<List<SplitAllocation>> splitExact({
     required int totalMinor,
     required Map<String, int> amountsByParticipantId,
+    String currencyCode = 'BDT',
+    int minorUnit = 2,
   }) {
     if (totalMinor <= 0) {
       return const Failure(
@@ -72,10 +76,20 @@ final class ExpenseSplitCalculator {
 
     final sum = amountsByParticipantId.values.fold<int>(0, (a, b) => a + b);
     if (sum != totalMinor) {
+      final expected = formatMoney(
+        minorUnits: totalMinor,
+        currencyCode: currencyCode,
+        minorUnit: minorUnit,
+      );
+      final got = formatMoney(
+        minorUnits: sum,
+        currencyCode: currencyCode,
+        minorUnit: minorUnit,
+      );
       return Failure(
         ValidationFailure(
           'Exact shares must sum to the expense total '
-          '(expected $totalMinor, got $sum).',
+          '(expected $expected, got $got).',
         ),
       );
     }
@@ -112,10 +126,11 @@ final class ExpenseSplitCalculator {
       (a, b) => a + b,
     );
     if (percentSum != percentageScale) {
+      final got = formatPercentHundredths(percentSum);
       return Failure(
         ValidationFailure(
           'Percentages must sum to 100.00% '
-          '(expected $percentageScale hundredths, got $percentSum).',
+          '(expected 100.00%, got $got%).',
         ),
       );
     }

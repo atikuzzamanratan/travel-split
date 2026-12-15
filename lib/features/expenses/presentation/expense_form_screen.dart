@@ -13,7 +13,9 @@ import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/app_failure.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
 import 'package:travelsplit/core/errors/result.dart';
+import 'package:travelsplit/core/time/date_display.dart';
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/time/time_of_day_minutes.dart';
 import 'package:travelsplit/core/widgets/form_layout.dart';
 import 'package:travelsplit/core/widgets/unsaved_changes_scope.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
@@ -22,6 +24,7 @@ import 'package:travelsplit/features/expenses/domain/expense_photo.dart';
 import 'package:travelsplit/features/expenses/domain/expense_split_calculator.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
+import 'package:travelsplit/features/balances/presentation/balances_providers.dart';
 import 'package:travelsplit/features/expenses/presentation/category_labels.dart';
 import 'package:travelsplit/features/expenses/presentation/expenses_providers.dart';
 import 'package:travelsplit/features/participants/domain/participant.dart';
@@ -53,6 +56,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   final _weightControllers = <String, TextEditingController>{};
 
   DateOnly _date = DateOnly.today();
+  var _timeMinutes = TimeOfDayMinutes.now();
   String? _categoryId;
   String? _payerId;
   SplitMethod _method = SplitMethod.equal;
@@ -156,6 +160,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         currency: currency,
       ).toNormalizedDecimalString();
       _date = expense.expenseDate;
+      _timeMinutes = expense.expenseTimeMinutes;
       _categoryId = expense.categoryId;
       _payerId = expense.payerParticipantId;
       _method = expense.splitMethod;
@@ -279,6 +284,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         return _calculator.splitExact(
           totalMinor: totalMinor,
           amountsByParticipantId: amounts,
+          currencyCode: _currency.code,
+          minorUnit: _currency.minorUnit,
         );
       case SplitMethod.percentage:
         final percents = <String, int>{};
@@ -341,7 +348,11 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   Future<void> _save(List<Participant> participants) async {
     final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate() || _saving) return;
-    if (_categoryId == null || _payerId == null) return;
+    if (_categoryId == null) return;
+
+    final trip = ref.read(tripProvider(widget.tripId)).asData?.value;
+    final commonFund = trip?.usesCommonFund ?? false;
+    if (!commonFund && _payerId == null) return;
 
     final amount = CurrencyAmount.parseNormalized(
       input: _amountController.text,
@@ -367,6 +378,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
     setState(() => _saving = true);
     final note = _noteController.text.trim();
+    final kind = commonFund ? ExpenseKind.standard : _kind;
+    final payerId = commonFund ? null : _payerId;
     final repo = ref.read(expenseRepositoryProvider);
     final result = widget.isEditing
         ? await repo.update(
@@ -377,10 +390,11 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               amountMinor: amount.valueOrNull!.minorUnits,
               currencyCode: _tripCurrencyCode,
               expenseDate: _date,
+              expenseTimeMinutes: _timeMinutes,
               categoryId: _categoryId!,
-              payerParticipantId: _payerId!,
+              payerParticipantId: payerId,
               splitMethod: _method,
-              kind: _kind,
+              kind: kind,
               note: note.isEmpty ? null : note,
               allocations: allocations,
               createdAt: _existing!.createdAt,
@@ -393,11 +407,12 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             amountMinor: amount.valueOrNull!.minorUnits,
             currencyCode: _tripCurrencyCode,
             expenseDate: _date,
+            expenseTimeMinutes: _timeMinutes,
             categoryId: _categoryId!,
-            payerParticipantId: _payerId!,
+            payerParticipantId: payerId,
             splitMethod: _method,
             allocations: allocations,
-            kind: _kind,
+            kind: kind,
             note: note.isEmpty ? null : note,
           );
 
@@ -458,6 +473,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     }
 
     final trip = tripAsync.asData?.value;
+    final commonFund = trip?.usesCommonFund ?? false;
     final participants = participantsAsync.asData?.value ?? [];
     final categories = categoriesAsync.asData?.value ?? [];
     final tripCurrencies =
@@ -484,6 +500,20 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final previewSum = preview?.fold<int>(0, (s, a) => s + a.amountMinor) ?? 0;
     final remaining = totalMinor - previewSum;
 
+    final potSummary = commonFund
+        ? ref
+              .watch(multiCurrencyBalanceSummaryProvider(widget.tripId))
+              .asData
+              ?.value
+              .forCurrency(_tripCurrencyCode)
+        : null;
+    final potRemaining = potSummary?.potRemainingMinor;
+    final potWarn =
+        commonFund &&
+        potRemaining != null &&
+        totalMinor > 0 &&
+        totalMinor > potRemaining;
+
     return UnsavedChangesScope(
       isDirty: _dirty,
       child: Scaffold(
@@ -497,31 +527,33 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         child: ListView(
           padding: FormLayout.edgePadding,
           children: [
-            Text(
-              l10n.expenseKindLabel,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            FormLayout.sectionTitleGap,
-            SegmentedButton<ExpenseKind>(
-              segments: [
-                ButtonSegment(
-                  value: ExpenseKind.standard,
-                  label: Text(l10n.expenseKindStandard),
-                ),
-                ButtonSegment(
-                  value: ExpenseKind.advance,
-                  label: Text(l10n.expenseKindAdvance),
-                ),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (selected) {
-                setState(() {
-                  _kind = selected.first;
-                  _dirty = true;
-                });
-              },
-            ),
-            FormLayout.sectionGap,
+            if (!commonFund) ...[
+              Text(
+                l10n.expenseKindLabel,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              FormLayout.sectionTitleGap,
+              SegmentedButton<ExpenseKind>(
+                segments: [
+                  ButtonSegment(
+                    value: ExpenseKind.standard,
+                    label: Text(l10n.expenseKindStandard),
+                  ),
+                  ButtonSegment(
+                    value: ExpenseKind.advance,
+                    label: Text(l10n.expenseKindAdvance),
+                  ),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (selected) {
+                  setState(() {
+                    _kind = selected.first;
+                    _dirty = true;
+                  });
+                },
+              ),
+              FormLayout.sectionGap,
+            ],
             TextFormField(
               controller: _titleController,
               textCapitalization: TextCapitalization.sentences,
@@ -591,7 +623,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             FormLayout.fieldGap,
             FormDateField(
               label: l10n.expenseDateLabel,
-              value: _date.toIso(),
+              value: DateDisplay.formatWithTime(_date, _timeMinutes),
               onPick: () async {
                 final picked = await showDatePicker(
                   context: context,
@@ -599,25 +631,38 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
                 );
-                if (picked != null) {
-                  setState(() {
-                    _dirty = true;
-                    _date = DateOnly.fromDateTime(picked);
-                    final activeIds = {
-                      for (final p in participants)
-                        if (p.wasActiveOn(_date)) p.id,
-                    };
-                    _selectedParticipantIds.removeWhere(
-                      (id) => !activeIds.contains(id),
+                if (picked == null || !context.mounted) return;
+                final time = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay(
+                    hour: TimeOfDayMinutes.hourOf(_timeMinutes),
+                    minute: TimeOfDayMinutes.minuteOf(_timeMinutes),
+                  ),
+                );
+                if (!mounted) return;
+                setState(() {
+                  _dirty = true;
+                  _date = DateOnly.fromDateTime(picked);
+                  if (time != null) {
+                    _timeMinutes = TimeOfDayMinutes.fromHourMinute(
+                      time.hour,
+                      time.minute,
                     );
-                    if (_selectedParticipantIds.isEmpty) {
-                      _selectedParticipantIds.addAll(activeIds);
-                    }
-                    if (_payerId == null || !activeIds.contains(_payerId)) {
-                      _payerId = activeIds.isEmpty ? null : activeIds.first;
-                    }
-                  });
-                }
+                  }
+                  final activeIds = {
+                    for (final p in participants)
+                      if (p.wasActiveOn(_date)) p.id,
+                  };
+                  _selectedParticipantIds.removeWhere(
+                    (id) => !activeIds.contains(id),
+                  );
+                  if (_selectedParticipantIds.isEmpty) {
+                    _selectedParticipantIds.addAll(activeIds);
+                  }
+                  if (_payerId == null || !activeIds.contains(_payerId)) {
+                    _payerId = activeIds.isEmpty ? null : activeIds.first;
+                  }
+                });
               },
             ),
             if (categories.isNotEmpty) ...[
@@ -646,27 +691,44 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               ),
             ],
             FormLayout.fieldGap,
-            InputDecorator(
-              decoration: InputDecoration(labelText: l10n.expensePayerLabel),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  value: _payerId,
-                  items: [
-                    for (final participant in participants)
-                      if (participant.wasActiveOn(_date))
-                        DropdownMenuItem(
-                          value: participant.id,
-                          child: Text(participant.displayName),
-                        ),
-                  ],
-                  onChanged: (value) => setState(() {
-                    _payerId = value;
-                    _dirty = true;
-                  }),
+            if (commonFund)
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.expensePayerLabel,
+                ),
+                child: Text(l10n.expensePaidFromFund),
+              )
+            else
+              InputDecorator(
+                decoration: InputDecoration(labelText: l10n.expensePayerLabel),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _payerId,
+                    items: [
+                      for (final participant in participants)
+                        if (participant.wasActiveOn(_date))
+                          DropdownMenuItem(
+                            value: participant.id,
+                            child: Text(participant.displayName),
+                          ),
+                    ],
+                    onChanged: (value) => setState(() {
+                      _payerId = value;
+                      _dirty = true;
+                    }),
+                  ),
                 ),
               ),
-            ),
+            if (potWarn) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.fundPotLowWarning,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
             FormLayout.sectionGap,
             Text(
               l10n.expensePhotosLabel,

@@ -1,4 +1,5 @@
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/time/time_of_day_minutes.dart';
 import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
@@ -11,13 +12,14 @@ final class Expense {
     required this.amountMinor,
     required this.currencyCode,
     required this.expenseDate,
+    required this.expenseTimeMinutes,
     required this.categoryId,
-    required this.payerParticipantId,
     required this.splitMethod,
     required this.kind,
     required this.allocations,
     required this.createdAt,
     required this.updatedAt,
+    this.payerParticipantId,
     this.note,
   });
 
@@ -27,8 +29,13 @@ final class Expense {
   final int amountMinor;
   final String currencyCode;
   final DateOnly expenseDate;
+
+  /// Minutes since midnight (0–1439).
+  final int expenseTimeMinutes;
   final String categoryId;
-  final String payerParticipantId;
+
+  /// Null when paid from a common fund pot.
+  final String? payerParticipantId;
   final SplitMethod splitMethod;
   final ExpenseKind kind;
   final String? note;
@@ -37,6 +44,10 @@ final class Expense {
   final DateTime updatedAt;
 
   bool get isAdvance => kind == ExpenseKind.advance;
+
+  bool get paidFromFund => payerParticipantId == null;
+
+  String get timeLabel => TimeOfDayMinutes.format(expenseTimeMinutes);
 }
 
 final class ExpenseCategory {

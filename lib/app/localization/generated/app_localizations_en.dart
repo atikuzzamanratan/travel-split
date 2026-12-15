@@ -98,14 +98,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripRestoreAction => 'Restore';
 
   @override
-  String get tripDeleteAction => 'Delete';
+  String get tripDeleteAction => 'Delete permanently';
 
   @override
-  String get tripDeleteTitle => 'Delete this trip?';
+  String get tripDeleteTitle => 'Delete this trip permanently?';
 
   @override
   String get tripDeleteBody =>
-      'This removes the trip and all its people, expenses, and settlements from this phone.';
+      'This permanently removes the trip and all people, expenses, deposits, and settlements from this phone. This cannot be undone.';
+
+  @override
+  String get tripDeleteConfirm => 'Delete permanently';
 
   @override
   String get tripArchivedMessage => 'Trip archived.';
@@ -114,7 +117,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripRestoredMessage => 'Trip restored.';
 
   @override
-  String get tripDeletedMessage => 'Trip deleted.';
+  String get tripDeletedMessage => 'Trip permanently deleted.';
 
   @override
   String get tripStatusArchived => 'Archived';
@@ -137,7 +140,174 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tripCardDaysCount(String count) {
+    return '$count days';
+  }
+
+  @override
   String get tripCardCurrencyLabel => 'Currency';
+
+  @override
+  String get tripCardMembersLabel => 'Members';
+
+  @override
+  String get tripSettingsTitle => 'Trip settings';
+
+  @override
+  String get tripSettingsEditDetails => 'Edit trip details';
+
+  @override
+  String get tripSettingsCurrenciesSection => 'Currencies';
+
+  @override
+  String get tripSettingsCurrenciesHint =>
+      'Each trip can use its own currencies. Add codes used on this trip only.';
+
+  @override
+  String get fundHolderSectionTitle => 'Fund holder';
+
+  @override
+  String get fundHolderSectionHint =>
+      'The person accountable for spending from the common fund. Only one holder at a time.';
+
+  @override
+  String get fundHolderCurrentLabel => 'Current holder';
+
+  @override
+  String get fundHolderUnassigned => 'Not assigned yet';
+
+  @override
+  String get fundHolderAssignCta => 'Assign holder';
+
+  @override
+  String get fundHolderTransferCta => 'Transfer holder';
+
+  @override
+  String get fundHolderPickTitle => 'Choose fund holder';
+
+  @override
+  String get fundHolderAssigned => 'Fund holder updated.';
+
+  @override
+  String get fundHolderHistoryTitle => 'Holder history';
+
+  @override
+  String get fundHolderHistoryEmpty => 'No holder history yet.';
+
+  @override
+  String get fundHolderHistoryAssigned => 'Assigned';
+
+  @override
+  String fundHolderHistoryTransferred(String name) {
+    return 'Transferred from $name';
+  }
+
+  @override
+  String get fundHolderSameMember => 'That member is already the fund holder.';
+
+  @override
+  String get tripFundingModelLabel => 'Funding model';
+
+  @override
+  String get tripFundingModelHint =>
+      'Choose how this trip pays for shared costs. You cannot change this later.';
+
+  @override
+  String get tripFundingModelLockedHint =>
+      'Funding model is locked for this trip.';
+
+  @override
+  String get fundingModelPayAsYouGo => 'Pay as you go';
+
+  @override
+  String get fundingModelCommonFund => 'Common fund';
+
+  @override
+  String get tripCardFundingLabel => 'Funding';
+
+  @override
+  String get fundDepositAddCta => 'Add deposit';
+
+  @override
+  String get fundDepositCreateTitle => 'Add to fund';
+
+  @override
+  String get fundDepositEditTitle => 'Edit deposit';
+
+  @override
+  String get fundDepositMemberLabel => 'Who deposited?';
+
+  @override
+  String get fundDepositSaved => 'Deposit saved.';
+
+  @override
+  String get fundDepositDeleted => 'Deposit deleted.';
+
+  @override
+  String get fundDepositDeleteTitle => 'Delete this deposit?';
+
+  @override
+  String get fundDepositDeleteBody => 'The common fund balance will update.';
+
+  @override
+  String get fundDepositListTitle => 'Fund deposits';
+
+  @override
+  String get fundDepositEmpty =>
+      'No deposits yet. Add money to the shared pot.';
+
+  @override
+  String fundPotRemaining(String amount) {
+    return 'Remaining fund: $amount';
+  }
+
+  @override
+  String get fundTotalDepositLabel => 'Total Deposit';
+
+  @override
+  String get fundTotalExpenseLabel => 'Total Expense';
+
+  @override
+  String get fundRemainingFundLabel => 'Remaining Fund';
+
+  @override
+  String get fundPotLowWarning =>
+      'This expense is larger than the pot remaining.';
+
+  @override
+  String get expensePaidFromFund => 'Paid from common fund';
+
+  @override
+  String get overviewBalanceExplainCommonFund =>
+      'Settlement with others = deposited − still in fund − expense share + sent − received. Money still in the shared fund is not owed between people.';
+
+  @override
+  String balanceBreakdownCommonFund(
+    String paid,
+    String credit,
+    String share,
+    String sent,
+    String received,
+  ) {
+    return 'Deposited $paid · Still in fund $credit · Expense share $share · Sent $sent · Received $received';
+  }
+
+  @override
+  String get balanceUnusedFundLabel => 'Still in fund';
+
+  @override
+  String get balanceExpenseShareLabel => 'Expense share';
+
+  @override
+  String get balanceSettlementLabel => 'Settlement with others';
+
+  @override
+  String get commonFundBalanceExplain =>
+      'Still in fund is your share of money left in the pot. Settlement is only what you owe or should receive from other members.';
+
+  @override
+  String get commonFundBalanceFormula =>
+      'Deposited − still in fund − expense share + sent − received';
 
   @override
   String get tripsHomeSubtitle => 'Your trips and shared costs, offline.';
@@ -204,6 +374,21 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Paid $paid · Share $share · Sent $sent · Received $received';
   }
+
+  @override
+  String get balancePaidLabel => 'Paid';
+
+  @override
+  String get balanceDepositedLabel => 'Deposited';
+
+  @override
+  String get balanceShareLabel => 'Share';
+
+  @override
+  String get balanceSentLabel => 'Sent';
+
+  @override
+  String get balanceReceivedLabel => 'Received';
 
   @override
   String get settleHint =>
@@ -731,4 +916,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonShare => 'Share';
+
+  @override
+  String get listSortLabel => 'Sort';
+
+  @override
+  String get listFilterLabel => 'Filter';
+
+  @override
+  String get listFilterAll => 'All';
+
+  @override
+  String listResultCount(String shown, String total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get listSortDateNewest => 'Date (newest)';
+
+  @override
+  String get listSortDateOldest => 'Date (oldest)';
+
+  @override
+  String get listSortAmountHigh => 'Amount (high → low)';
+
+  @override
+  String get listSortAmountLow => 'Amount (low → high)';
+
+  @override
+  String get listSortNameAsc => 'Name (A → Z)';
+
+  @override
+  String get listSortNameDesc => 'Name (Z → A)';
+
+  @override
+  String get listFilterActive => 'Active';
+
+  @override
+  String get listFilterLeft => 'Left';
+
+  @override
+  String get listFilterNoMatch => 'No items match this filter.';
+
+  @override
+  String get participantDetailTitle => 'Member details';
+
+  @override
+  String get participantDetailProfile => 'Profile';
+
+  @override
+  String get participantDetailPaidExpenses => 'Paid by this member';
+
+  @override
+  String get participantDetailSharedExpenses => 'Expenses shared';
+
+  @override
+  String get participantDetailSettlements => 'Payments involving this member';
+
+  @override
+  String get participantDetailNone => 'None yet.';
+
+  @override
+  String get participantNotFound => 'This person was not found on the trip.';
 }

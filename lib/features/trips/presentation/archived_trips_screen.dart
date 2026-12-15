@@ -6,6 +6,7 @@ import 'package:travelsplit/app/router/app_routes.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
+import 'package:travelsplit/features/trips/presentation/trip_delete.dart';
 import 'package:travelsplit/features/trips/presentation/trip_list_tile.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
@@ -38,27 +39,49 @@ class ArchivedTripsScreen extends ConsumerWidget {
           ),
         ),
         data: (trips) {
-          if (trips.isEmpty) {
-            return Center(child: Text(l10n.tripsArchivedEmpty));
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            itemCount: trips.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final trip = trips[index];
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: TripListTile(
-                  trip: trip,
-                  onTap: () => context.push(AppRoutes.tripDetail(trip.id)),
-                  onToggleStatus: () => _restoreTrip(context, ref, trip),
-                ),
-              );
-            },
+          return RefreshIndicator(
+            onRefresh: () async => ref.invalidate(archivedTripsProvider),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              slivers: [
+                if (trips.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text(l10n.tripsArchivedEmpty)),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    sliver: SliverList.separated(
+                      itemCount: trips.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final trip = trips[index];
+                        return Card(
+                          clipBehavior: Clip.antiAlias,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: TripListTile(
+                            trip: trip,
+                            onTap: () =>
+                                context.push(AppRoutes.tripDetail(trip.id)),
+                            onToggleStatus: () =>
+                                _restoreTrip(context, ref, trip),
+                            onDelete: () => confirmAndDeleteTrip(
+                              context: context,
+                              ref: ref,
+                              trip: trip,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),
