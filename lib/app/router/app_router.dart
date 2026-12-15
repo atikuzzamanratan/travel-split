@@ -98,6 +98,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                             prefillAmountMinor: int.tryParse(
                               q['amountMinor'] ?? '',
                             ),
+                            prefillCurrencyCode: q['currencyCode'],
                           );
                         },
                       ),

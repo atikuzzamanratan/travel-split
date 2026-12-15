@@ -68,6 +68,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripEndDateLabel => 'End date';
 
   @override
+  String get tripEndDateHint => 'You can extend or shorten this later.';
+
+  @override
+  String get tripCoverLabel => 'Trip photo';
+
+  @override
+  String get tripCoverHint => 'Optional cover picture for this trip.';
+
+  @override
+  String get tripCoverAdd => 'Add photo';
+
+  @override
+  String get tripCoverRemove => 'Remove photo';
+
+  @override
   String get tripNotesLabel => 'Notes (optional)';
 
   @override
@@ -103,6 +118,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripStatusArchived => 'Archived';
+
+  @override
+  String get tripStatusActive => 'Active';
+
+  @override
+  String get tripStatusChange => 'Change status';
+
+  @override
+  String get tripCardPlaceLabel => 'Place';
+
+  @override
+  String get tripCardDatesLabel => 'Dates';
+
+  @override
+  String tripCardTotalDays(String count) {
+    return 'Total Days: $count';
+  }
+
+  @override
+  String get tripCardCurrencyLabel => 'Currency';
+
+  @override
+  String get tripsHomeSubtitle => 'Your trips and shared costs, offline.';
+
+  @override
+  String get unsavedChangesTitle => 'Discard changes?';
+
+  @override
+  String get unsavedChangesBody =>
+      'You have unsaved input. If you leave now, those changes will be lost.';
+
+  @override
+  String get unsavedChangesDiscard => 'Discard';
 
   @override
   String get tripOverviewHint => 'Add people, then add expenses to split.';
@@ -168,10 +216,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settleSuggestionsEmpty => 'Everyone is settled. Nice!';
 
   @override
-  String get settleHistoryTitle => 'Recorded settlements';
+  String get settleHistoryTitle => 'Payment history';
 
   @override
-  String get settleHistoryEmpty => 'No settlements recorded yet.';
+  String get settleHistoryEmpty => 'No payments logged yet.';
 
   @override
   String settleTransferLine(String from, String to, String amount) {
@@ -179,22 +227,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settleRecordedLabel => 'Recorded in app (offline)';
+  String settleTransferPair(String from, String to) {
+    return '$from → $to';
+  }
 
   @override
-  String get settleSuggestionLabel => 'Suggestion';
+  String get settleRecordedLabel => 'Logged in app (offline)';
 
   @override
-  String get settleMarkRecorded => 'Mark recorded';
+  String get settleSuggestionLabel => 'Suggested';
 
   @override
-  String get settleAddCta => 'Record settlement';
+  String get settleMarkRecorded => 'Log payment';
 
   @override
-  String get settleCreateTitle => 'Record settlement';
+  String get settleAddCta => 'Log payment';
 
   @override
-  String get settleEditTitle => 'Edit settlement';
+  String get settleCreateTitle => 'Log payment';
+
+  @override
+  String get settleEditTitle => 'Edit payment';
 
   @override
   String get settleFromLabel => 'From (who pays)';
@@ -206,23 +259,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settleMethodLabel => 'How paid (optional)';
 
   @override
-  String get settleSaved => 'Settlement saved.';
+  String get settleSaved => 'Payment saved.';
 
   @override
-  String get settleNotFound => 'Settlement not found.';
+  String get settleNotFound => 'Payment not found.';
 
   @override
   String get settleNeedTwoPeople =>
-      'Add at least two people before recording a settlement.';
+      'Add at least two people before logging a payment.';
 
   @override
-  String get settleDeleteTitle => 'Delete this settlement?';
+  String get settleDeleteTitle => 'Delete this payment?';
 
   @override
   String get settleDeleteBody => 'Balances will update after you delete it.';
 
   @override
-  String get settleDeletedMessage => 'Settlement deleted.';
+  String get settleDeletedMessage => 'Payment deleted.';
 
   @override
   String get participantsTitle => 'People';
@@ -263,7 +316,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get participantDeleteBody =>
-      'You can remove them only if they have no expenses or settlements yet.';
+      'You can fully remove them only if they have no expenses or settlements. Or mark them as left instead.';
 
   @override
   String get participantDuplicateTitle => 'Same name already used';
@@ -278,6 +331,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get participantsNeededBody =>
       'Add at least one person before saving an expense.';
+
+  @override
+  String get participantLeaveAction => 'Mark as left';
+
+  @override
+  String get participantLeaveTitle => 'Member left the trip?';
+
+  @override
+  String get participantLeaveBody =>
+      'They only share expenses up to the leave date. The trip continues with everyone else.';
+
+  @override
+  String get participantLeaveDateLabel => 'Left on';
+
+  @override
+  String get participantLeftBadge => 'Left';
+
+  @override
+  String participantLeftUntil(String date) {
+    return 'Shared until $date';
+  }
+
+  @override
+  String get participantRejoinAction => 'Rejoin';
+
+  @override
+  String get participantRejoinedMessage => 'Member is active again.';
+
+  @override
+  String get participantLeftMessage => 'Member marked as left.';
 
   @override
   String get expensesTitle => 'Expenses';
@@ -317,6 +400,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensePayerLabel => 'Who paid?';
+
+  @override
+  String expenseListPaidBy(String name) {
+    return 'Paid by $name';
+  }
 
   @override
   String get expenseNoteLabel => 'Note (optional)';
@@ -360,6 +448,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseNotFound => 'Expense not found.';
+
+  @override
+  String get expensePhotosLabel => 'Photos (max 2)';
+
+  @override
+  String get expensePhotosHint => 'Add receipt or expense photos.';
+
+  @override
+  String get expensePhotoAdd => 'Add photo';
+
+  @override
+  String get expensePhotoRemove => 'Remove';
+
+  @override
+  String get expensePhotoLimit => 'You can add up to 2 photos.';
 
   @override
   String get splitEqual => 'Equal';
@@ -460,6 +563,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDefaultCurrencyHint => 'Used when you make a new trip.';
 
   @override
+  String get settingsCurrencyMarkPosition => 'Currency mark position';
+
+  @override
+  String get settingsCurrencyMarkPositionHint =>
+      'Show the symbol or code before or after amounts.';
+
+  @override
+  String get settingsCurrencyMarkPrefix => 'Before amount';
+
+  @override
+  String get settingsCurrencyMarkSuffix => 'After amount';
+
+  @override
+  String get settingsAddCustomCurrency => 'Add custom currency';
+
+  @override
+  String get settingsCustomCurrencyTitle => 'Custom currency';
+
+  @override
+  String get settingsCurrencyCodeLabel => 'Currency code';
+
+  @override
+  String get settingsCurrencyCodeHint => 'Example: CAD, THB, NPR';
+
+  @override
+  String get settingsCurrencyCodeRequired => 'Enter a currency code.';
+
+  @override
+  String get settingsCurrencySymbolLabel => 'Symbol (optional)';
+
+  @override
+  String get settingsCurrencySymbolHint =>
+      'Leave blank to show the code instead.';
+
+  @override
+  String get settingsCurrencyDecimalsLabel => 'Decimal places';
+
+  @override
+  String get settingsCustomCurrencySaved => 'Custom currency saved.';
+
+  @override
+  String get settingsCustomCurrenciesTitle => 'Your currencies';
+
+  @override
+  String get tripCurrenciesTitle => 'Trip currencies';
+
+  @override
+  String get tripCurrenciesHint =>
+      'International trips can track each currency separately. No conversion.';
+
+  @override
+  String get tripCurrenciesAdd => 'Add currency';
+
+  @override
+  String get tripCurrenciesEmpty => 'Only the default currency is available.';
+
+  @override
+  String get tripCurrencyInUse =>
+      'This currency has expenses or payments, so it can’t be removed.';
+
+  @override
+  String get tripCurrencyAdded => 'Currency added to this trip.';
+
+  @override
+  String get tripCurrencyRemoved => 'Currency removed.';
+
+  @override
+  String get tripDefaultCurrencyLabel => 'Default for new entries';
+
+  @override
+  String get expenseKindLabel => 'Type';
+
+  @override
+  String get expenseKindStandard => 'Expense';
+
+  @override
+  String get expenseKindAdvance => 'Advance / deposit';
+
+  @override
+  String get expenseKindAdvanceBadge => 'Advance';
+
+  @override
+  String get settleCurrencyFilter => 'Currency';
+
+  @override
   String get aboutTitle => 'About';
 
   @override
@@ -540,4 +728,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonOptional => 'Optional';
+
+  @override
+  String get commonShare => 'Share';
 }

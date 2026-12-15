@@ -84,6 +84,7 @@ final class DriftParticipantRepository implements ParticipantRepository {
               displayName: Value(trimmed),
               colorKey: Value(participant.colorKey),
               note: Value(participant.note),
+              leftOn: Value(participant.leftOn?.toIso()),
               updatedAt: Value(now),
             ),
           );

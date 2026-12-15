@@ -38,23 +38,36 @@ final class DriftTripRepository implements TripRepository {
 
       final now = DateTime.now().toUtc();
       final id = _ids.next();
-      await _db
-          .into(_db.trips)
-          .insert(
-            TripsCompanion.insert(
-              id: id,
-              name: trimmed,
-              currencyCode: currencyCode,
-              currencyMinorUnit: currencyMinorUnit,
-              status: TripStatus.active.name,
-              createdAt: now,
-              updatedAt: now,
-              destination: Value(destination),
-              startDate: Value(startDate?.toIso()),
-              endDate: Value(endDate?.toIso()),
-              notes: Value(notes),
-            ),
-          );
+      await _db.transaction(() async {
+        await _db
+            .into(_db.trips)
+            .insert(
+              TripsCompanion.insert(
+                id: id,
+                name: trimmed,
+                currencyCode: currencyCode,
+                currencyMinorUnit: currencyMinorUnit,
+                status: TripStatus.active.name,
+                createdAt: now,
+                updatedAt: now,
+                destination: Value(destination),
+                startDate: Value(startDate?.toIso()),
+                endDate: Value(endDate?.toIso()),
+                notes: Value(notes),
+                coverImagePath: const Value(null),
+              ),
+            );
+        await _db
+            .into(_db.tripCurrencies)
+            .insert(
+              TripCurrenciesCompanion.insert(
+                tripId: id,
+                currencyCode: currencyCode.toUpperCase(),
+                currencyMinorUnit: currencyMinorUnit,
+                createdAt: now,
+              ),
+            );
+      });
 
       final trip = await getById(id);
       return Success(trip.valueOrNull!);
@@ -84,6 +97,7 @@ final class DriftTripRepository implements TripRepository {
               currencyCode: Value(trip.currencyCode),
               currencyMinorUnit: Value(trip.currencyMinorUnit),
               notes: Value(trip.notes),
+              coverImagePath: Value(trip.coverImagePath),
               status: Value(trip.status.name),
               updatedAt: Value(now),
             ),

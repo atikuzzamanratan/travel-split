@@ -3,34 +3,77 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/app/router/app_routes.dart';
-import 'package:travelsplit/core/currency/money_format.dart';
+import 'package:travelsplit/core/currency/format_money_ref.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/core/widgets/multi_line_list_subtitle.dart';
 import 'package:travelsplit/features/balances/presentation/balances_providers.dart';
 import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
 import 'package:travelsplit/features/settlements/domain/settlement.dart';
 import 'package:travelsplit/features/settlements/domain/settlement_suggestion.dart';
 import 'package:travelsplit/features/settlements/presentation/settlements_providers.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
+import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
-class SettleTab extends ConsumerWidget {
+class SettleTab extends ConsumerStatefulWidget {
   const SettleTab({super.key, required this.trip});
 
   final Trip trip;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettleTab> createState() => _SettleTabState();
+}
+
+class _SettleTabState extends ConsumerState<SettleTab> {
+  String? _selectedCurrency;
+
+  @override
+  Widget build(BuildContext context) {
+    final trip = widget.trip;
     final l10n = AppLocalizations.of(context);
-    final suggestionsAsync = ref.watch(settlementSuggestionsProvider(trip.id));
+    final currenciesAsync = ref.watch(tripCurrenciesProvider(trip.id));
     final settlementsAsync = ref.watch(settlementsByTripProvider(trip.id));
     final participantsAsync = ref.watch(participantsByTripProvider(trip.id));
+    final multiAsync = ref.watch(multiCurrencyBalanceSummaryProvider(trip.id));
     final participants = participantsAsync.asData?.value ?? [];
     final nameById = {for (final p in participants) p.id: p.displayName};
+    final tripCurrencies = currenciesAsync.asData?.value ?? [];
 
-    String money(int minor) => formatMinorUnits(
-      minorUnits: minor,
-      currencyCode: trip.currencyCode,
-      minorUnit: trip.currencyMinorUnit,
+    final currencyCodes = <String>{
+      trip.currencyCode,
+      for (final c in tripCurrencies) c.currencyCode,
+      for (final s in settlementsAsync.asData?.value ?? []) s.currencyCode,
+      ...?multiAsync.asData?.value.currencyCodes,
+    }.toList()
+      ..sort();
+
+    final selected = _selectedCurrency ??
+        (currencyCodes.contains(trip.currencyCode)
+            ? trip.currencyCode
+            : currencyCodes.firstOrNull ?? trip.currencyCode);
+
+    final suggestionsAsync = ref.watch(
+      settlementSuggestionsForCurrencyProvider(
+        CurrencyBalanceKey(trip.id, selected),
+      ),
+    );
+
+    final minor = minorUnitForTripCurrency(
+      currencyCode: selected,
+      tripCurrencies: tripCurrencies,
+      fallbackMinorUnit: trip.currencyMinorUnit,
+    );
+    final symbol = symbolForTripCurrency(
+      currencyCode: selected,
+      tripCurrencies: tripCurrencies,
+    );
+
+    String money(int amountMinor) => formatMoneyWithRef(
+      ref,
+      minorUnits: amountMinor,
+      currencyCode: selected,
+      minorUnit: minor,
+      symbolOverride: symbol,
     );
 
     return ListView(
@@ -41,6 +84,24 @@ class SettleTab extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
+        if (currencyCodes.length > 1) ...[
+          const SizedBox(height: 12),
+          Text(l10n.settleCurrencyFilter),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SegmentedButton<String>(
+              segments: [
+                for (final code in currencyCodes)
+                  ButtonSegment(value: code, label: Text(code)),
+              ],
+              selected: {selected},
+              onSelectionChanged: (value) {
+                setState(() => _selectedCurrency = value.first);
+              },
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Text(
           l10n.settleSuggestionsTitle,
@@ -70,15 +131,15 @@ class SettleTab extends ConsumerWidget {
                     toName:
                         nameById[suggestion.toParticipantId] ??
                         suggestion.toParticipantId,
-                    amountLabel:
-                        '${money(suggestion.amountMinor)} ${trip.currencyCode}',
-                    onRecord: () async {
+                    amountLabel: money(suggestion.amountMinor),
+                    onLogPayment: () async {
                       await context.push(
                         AppRoutes.settlementNew(
                           trip.id,
                           fromId: suggestion.fromParticipantId,
                           toId: suggestion.toParticipantId,
                           amountMinor: suggestion.amountMinor,
+                          currencyCode: selected,
                         ),
                       );
                       _invalidate(ref, trip.id);
@@ -100,7 +161,11 @@ class SettleTab extends ConsumerWidget {
           ),
           error: (error, _) => Text(failureMessage(error)),
           data: (settlements) {
-            if (settlements.isEmpty) {
+            final filtered = [
+              for (final s in settlements)
+                if (s.currencyCode == selected) s,
+            ];
+            if (filtered.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(l10n.settleHistoryEmpty),
@@ -108,26 +173,27 @@ class SettleTab extends ConsumerWidget {
             }
             return Column(
               children: [
-                for (final settlement in settlements)
+                for (final settlement in filtered)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    isThreeLine: true,
                     title: Text(
-                      l10n.settleTransferLine(
+                      l10n.settleTransferPair(
                         nameById[settlement.fromParticipantId] ??
                             settlement.fromParticipantId,
                         nameById[settlement.toParticipantId] ??
                             settlement.toParticipantId,
-                        '${money(settlement.amountMinor)} ${trip.currencyCode}',
                       ),
                     ),
-                    subtitle: Text(
-                      [
+                    subtitle: MultiLineListSubtitle(
+                      lines: [
+                        money(settlement.amountMinor),
                         settlement.settlementDate.toIso(),
                         if (settlement.note != null &&
                             settlement.note!.trim().isNotEmpty)
                           settlement.note!,
                         l10n.settleRecordedLabel,
-                      ].join(' · '),
+                      ],
                     ),
                     trailing: PopupMenuButton<String>(
                       onSelected: (value) async {
@@ -162,6 +228,7 @@ class SettleTab extends ConsumerWidget {
 
   void _invalidate(WidgetRef ref, String tripId) {
     ref.invalidate(settlementsByTripProvider(tripId));
+    ref.invalidate(multiCurrencyBalanceSummaryProvider(tripId));
     ref.invalidate(tripBalanceSummaryProvider(tripId));
     ref.invalidate(settlementSuggestionsProvider(tripId));
   }
@@ -196,7 +263,7 @@ class SettleTab extends ConsumerWidget {
     if (!context.mounted) return;
     result.fold(
       onSuccess: (_) {
-        _invalidate(ref, trip.id);
+        _invalidate(ref, widget.trip.id);
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.settleDeletedMessage)));
       },
@@ -214,14 +281,14 @@ class _SuggestionTile extends StatelessWidget {
     required this.fromName,
     required this.toName,
     required this.amountLabel,
-    required this.onRecord,
+    required this.onLogPayment,
   });
 
   final SettlementSuggestion suggestion;
   final String fromName;
   final String toName;
   final String amountLabel;
-  final VoidCallback onRecord;
+  final VoidCallback onLogPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -229,10 +296,13 @@ class _SuggestionTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
-        title: Text(l10n.settleTransferLine(fromName, toName, amountLabel)),
-        subtitle: Text(l10n.settleSuggestionLabel),
+        isThreeLine: true,
+        title: Text(l10n.settleTransferPair(fromName, toName)),
+        subtitle: MultiLineListSubtitle(
+          lines: [amountLabel, l10n.settleSuggestionLabel],
+        ),
         trailing: FilledButton(
-          onPressed: onRecord,
+          onPressed: onLogPayment,
           child: Text(l10n.settleMarkRecorded),
         ),
       ),

@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/app/router/app_routes.dart';
-import 'package:travelsplit/core/currency/currency_amount.dart';
-import 'package:travelsplit/core/currency/currency_definition.dart';
+import 'package:travelsplit/core/currency/format_money_ref.dart';
+import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/widgets/multi_line_list_subtitle.dart';
 import 'package:travelsplit/features/balances/presentation/balances_providers.dart';
 import 'package:travelsplit/features/balances/presentation/overview_tab.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
@@ -19,6 +21,7 @@ import 'package:travelsplit/features/participants/presentation/participants_prov
 import 'package:travelsplit/features/settlements/presentation/settle_tab.dart';
 import 'package:travelsplit/features/settlements/presentation/settlements_providers.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
+import 'package:travelsplit/features/trips/presentation/trip_cover_image.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -56,6 +59,8 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
     ref.invalidate(tripBalanceSummaryProvider(tripId));
     ref.invalidate(settlementSuggestionsProvider(tripId));
     ref.invalidate(settlementsByTripProvider(tripId));
+    ref.invalidate(multiCurrencyBalanceSummaryProvider(tripId));
+    ref.invalidate(tripCurrenciesProvider(tripId));
   }
 
   @override
@@ -107,7 +112,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
             title: Text(trip.name),
             actions: [
               IconButton(
-                tooltip: l10n.exportSheetTitle,
+                tooltip: l10n.commonShare,
                 onPressed: () =>
                     showTripExportSheet(context: context, ref: ref, trip: trip),
                 icon: const Icon(Icons.share_outlined),
@@ -166,7 +171,12 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
                       );
                       _invalidateBalances();
                     } else if (tabIndex == 3) {
-                      await context.push(AppRoutes.settlementNew(tripId));
+                      await context.push(
+                        AppRoutes.settlementNew(
+                          tripId,
+                          currencyCode: trip.currencyCode,
+                        ),
+                      );
                       _invalidateBalances();
                     }
                   },
@@ -187,32 +197,54 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (trip.destination != null &&
-                        trip.destination!.trim().isNotEmpty)
-                      Text(
-                        trip.destination!,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    Text(
-                      [
-                        trip.currencyCode,
-                        if (trip.startDate != null || trip.endDate != null)
-                          '${trip.startDate?.toIso() ?? '…'} – ${trip.endDate?.toIso() ?? '…'}',
-                        if (trip.status == TripStatus.archived)
-                          l10n.tripStatusArchived,
-                      ].join(' · '),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    TripCoverImage(
+                      tripName: trip.name,
+                      coverImagePath: trip.coverImagePath,
+                      radius: 32,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.tripOverviewHint,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (trip.destination != null &&
+                              trip.destination!.trim().isNotEmpty)
+                            Text(
+                              trip.destination!,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          Text(
+                            [
+                              SupportedCurrencies.displayMarkFor(
+                                trip.currencyCode,
+                              ),
+                              if (trip.startDate != null ||
+                                  trip.endDate != null)
+                                '${trip.startDate?.toIso() ?? '…'} – ${trip.endDate?.toIso() ?? '…'}',
+                              if (trip.status == TripStatus.archived)
+                                l10n.tripStatusArchived,
+                            ].join(' · '),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.tripOverviewHint,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -349,6 +381,99 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen>
           currentParticipants: all,
         );
         _invalidateBalances();
+      case _ParticipantAction.leave:
+        var leaveDate = participant.leftOn ?? DateOnly.today();
+        final confirmed = await showDialog<DateOnly>(
+          context: context,
+          builder: (context) {
+            return StatefulBuilder(
+              builder: (context, setLocal) {
+                return AlertDialog(
+                  title: Text(l10n.participantLeaveTitle),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.participantLeaveBody),
+                      const SizedBox(height: 12),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.participantLeaveDateLabel),
+                        subtitle: Text(leaveDate.toIso()),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.calendar_today_outlined),
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: DateTime(
+                                leaveDate.year,
+                                leaveDate.month,
+                                leaveDate.day,
+                              ),
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                            );
+                            if (picked != null) {
+                              setLocal(
+                                () => leaveDate = DateOnly.fromDateTime(picked),
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l10n.commonCancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, leaveDate),
+                      child: Text(l10n.participantLeaveAction),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+        if (confirmed == null || !mounted) return;
+        final leaveResult = await ref
+            .read(participantRepositoryProvider)
+            .update(participant.copyWith(leftOn: confirmed));
+        if (!mounted) return;
+        leaveResult.fold(
+          onSuccess: (_) {
+            ref.invalidate(participantsByTripProvider(tripId));
+            _invalidateBalances();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.participantLeftMessage)),
+            );
+          },
+          onFailure: (failure) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(failureMessage(failure))));
+          },
+        );
+      case _ParticipantAction.rejoin:
+        final rejoinResult = await ref
+            .read(participantRepositoryProvider)
+            .update(participant.copyWith(clearLeftOn: true));
+        if (!mounted) return;
+        rejoinResult.fold(
+          onSuccess: (_) {
+            ref.invalidate(participantsByTripProvider(tripId));
+            _invalidateBalances();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.participantRejoinedMessage)),
+            );
+          },
+          onFailure: (failure) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(failureMessage(failure))));
+          },
+        );
       case _ParticipantAction.delete:
         final confirmed = await showDialog<bool>(
           context: context,
@@ -466,27 +591,49 @@ class _PeopleTab extends StatelessWidget {
           itemCount: participants.length,
           itemBuilder: (context, index) {
             final participant = participants[index];
-            return ListTile(
-              leading: CircleAvatar(
-                child: Text(participant.displayName.characters.first),
-              ),
-              title: Text(participant.displayName),
-              subtitle: participant.note == null
-                  ? null
-                  : Text(participant.note!),
-              trailing: PopupMenuButton<_ParticipantAction>(
-                onSelected: (action) =>
-                    onAction(participant, participants, action),
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _ParticipantAction.edit,
-                    child: Text(l10n.commonEdit),
-                  ),
-                  PopupMenuItem(
-                    value: _ParticipantAction.delete,
-                    child: Text(l10n.commonDelete),
-                  ),
-                ],
+            return Card(
+              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: participant.hasLeft
+                      ? Theme.of(context).colorScheme.surfaceContainerHighest
+                      : Theme.of(context).colorScheme.primaryContainer,
+                  child: Text(participant.displayName.characters.first),
+                ),
+                title: Text(participant.displayName),
+                subtitle: MultiLineListSubtitle(
+                  lines: [
+                    if (participant.hasLeft)
+                      l10n.participantLeftUntil(participant.leftOn!.toIso()),
+                    if (participant.note != null &&
+                        participant.note!.trim().isNotEmpty)
+                      participant.note!,
+                  ],
+                ),
+                trailing: PopupMenuButton<_ParticipantAction>(
+                  onSelected: (action) =>
+                      onAction(participant, participants, action),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _ParticipantAction.edit,
+                      child: Text(l10n.commonEdit),
+                    ),
+                    if (participant.hasLeft)
+                      PopupMenuItem(
+                        value: _ParticipantAction.rejoin,
+                        child: Text(l10n.participantRejoinAction),
+                      )
+                    else
+                      PopupMenuItem(
+                        value: _ParticipantAction.leave,
+                        child: Text(l10n.participantLeaveAction),
+                      ),
+                    PopupMenuItem(
+                      value: _ParticipantAction.delete,
+                      child: Text(l10n.commonDelete),
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -496,7 +643,7 @@ class _PeopleTab extends StatelessWidget {
   }
 }
 
-class _ExpensesTab extends StatelessWidget {
+class _ExpensesTab extends ConsumerWidget {
   const _ExpensesTab({
     required this.trip,
     required this.expensesAsync,
@@ -516,12 +663,10 @@ class _ExpensesTab extends StatelessWidget {
   final Future<void> Function(Expense expense) onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final currency = CurrencyDefinition(
-      code: trip.currencyCode,
-      minorUnit: trip.currencyMinorUnit,
-    );
+    final tripCurrencies =
+        ref.watch(tripCurrenciesProvider(trip.id)).asData?.value ?? [];
 
     return expensesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -552,24 +697,51 @@ class _ExpensesTab extends StatelessWidget {
                 .where((c) => c.id == expense.categoryId)
                 .map((c) => categoryLabel(l10n, c.nameKey))
                 .firstOrNull;
-            final amount = CurrencyAmount(
+            final minor = minorUnitForTripCurrency(
+              currencyCode: expense.currencyCode,
+              tripCurrencies: tripCurrencies,
+              fallbackMinorUnit: trip.currencyMinorUnit,
+            );
+            final amount = formatMoneyWithRef(
+              ref,
               minorUnits: expense.amountMinor,
-              currency: currency,
-            ).toNormalizedDecimalString();
+              currencyCode: expense.currencyCode,
+              minorUnit: minor,
+              symbolOverride: symbolForTripCurrency(
+                currencyCode: expense.currencyCode,
+                tripCurrencies: tripCurrencies,
+              ),
+            );
 
             return ListTile(
-              title: Text(expense.title),
-              subtitle: Text(
-                [
-                  expense.expenseDate.toIso(),
+              isThreeLine: true,
+              title: Row(
+                children: [
+                  Expanded(child: Text(expense.title)),
+                  if (expense.isAdvance) ...[
+                    const SizedBox(width: 8),
+                    Chip(
+                      label: Text(l10n.expenseKindAdvanceBadge),
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: EdgeInsets.zero,
+                    ),
+                  ],
+                ],
+              ),
+              subtitle: MultiLineListSubtitle(
+                lines: [
                   ?categoryName,
-                  ?payer,
-                ].join(' · '),
+                  expense.expenseDate.toIso(),
+                  if (payer != null) l10n.expenseListPaidBy(payer),
+                  if (expense.note != null && expense.note!.trim().isNotEmpty)
+                    expense.note!.trim(),
+                ],
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('$amount ${trip.currencyCode}'),
+                  Text(amount),
                   PopupMenuButton<String>(
                     onSelected: (value) async {
                       if (value == 'edit') {
@@ -602,4 +774,4 @@ class _ExpensesTab extends StatelessWidget {
 
 enum _TripAction { archive, restore, delete }
 
-enum _ParticipantAction { edit, delete }
+enum _ParticipantAction { edit, leave, rejoin, delete }

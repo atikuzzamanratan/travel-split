@@ -8,6 +8,7 @@ abstract interface class SettlementRepository {
     required String fromParticipantId,
     required String toParticipantId,
     required int amountMinor,
+    required String currencyCode,
     required DateOnly settlementDate,
     String? note,
     String? paymentMethodLabel,

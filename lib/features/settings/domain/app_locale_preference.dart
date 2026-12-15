@@ -7,7 +7,7 @@ extension AppLocalePreferenceX on AppLocalePreference {
   static AppLocalePreference fromStorage(String? value) {
     return AppLocalePreference.values.firstWhere(
       (e) => e.name == value,
-      orElse: () => AppLocalePreference.system,
+      orElse: () => AppLocalePreference.english,
     );
   }
 }

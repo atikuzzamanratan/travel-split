@@ -1,4 +1,5 @@
 import 'package:travelsplit/core/currency/money_format.dart';
+import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/features/balances/domain/balance_models.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
 import 'package:travelsplit/features/export/domain/csv_codec.dart';
@@ -67,9 +68,9 @@ final class TripExportBuilder {
     final stamp = _fileStamp(at);
     final safeTrip = _safeFileToken(trip.name);
 
-    String money(int minor) => formatMinorUnits(
+    String money(int minor, {String? currencyCode}) => formatMoney(
       minorUnits: minor,
-      currencyCode: trip.currencyCode,
+      currencyCode: currencyCode ?? trip.currencyCode,
       minorUnit: trip.currencyMinorUnit,
     );
 
@@ -144,7 +145,7 @@ final class TripExportBuilder {
     required TripBalanceSummary balanceSummary,
     required List<SettlementSuggestion> suggestions,
     required TripExportTextLabels labels,
-    required String Function(int minor) money,
+    required String Function(int minor, {String? currencyCode}) money,
     required DateTime exportedAt,
     required bool includeNotes,
   }) {
@@ -156,19 +157,19 @@ final class TripExportBuilder {
       buffer.writeln(trip.destination);
     }
     buffer
-      ..writeln(trip.currencyCode)
+      ..writeln(SupportedCurrencies.symbolFor(trip.currencyCode))
       ..writeln(labels.exportedAtLabel(exportedAt.toIso8601String()))
       ..writeln()
       ..writeln(
         '${labels.totalExpensesLabel}: '
-        '${money(balanceSummary.totalExpensesMinor)} ${trip.currencyCode}',
+        '${money(balanceSummary.totalExpensesMinor)}',
       )
       ..writeln()
       ..writeln(labels.balancesTitle);
 
     for (final balance in balanceSummary.balances) {
       final name = nameById[balance.participantId] ?? balance.participantId;
-      final amount = '${money(balance.netMinor.abs())} ${trip.currencyCode}';
+      final amount = money(balance.netMinor.abs());
       final status = balance.netMinor == 0
           ? labels.settledLabel
           : balance.netMinor > 0
@@ -185,7 +186,7 @@ final class TripExportBuilder {
     } else {
       for (final suggestion in suggestions) {
         buffer.writeln(
-          '- ${labels.transferLine(nameById[suggestion.fromParticipantId] ?? suggestion.fromParticipantId, nameById[suggestion.toParticipantId] ?? suggestion.toParticipantId, '${money(suggestion.amountMinor)} ${trip.currencyCode}')}',
+          '- ${labels.transferLine(nameById[suggestion.fromParticipantId] ?? suggestion.fromParticipantId, nameById[suggestion.toParticipantId] ?? suggestion.toParticipantId, money(suggestion.amountMinor))}',
         );
       }
     }
@@ -201,7 +202,7 @@ final class TripExportBuilder {
             nameById[expense.payerParticipantId] ?? expense.payerParticipantId;
         final line =
             '- ${expense.expenseDate.toIso()} · ${expense.title} · '
-            '${money(expense.amountMinor)} ${trip.currencyCode} · $payer';
+            '${money(expense.amountMinor, currencyCode: expense.currencyCode)} · $payer';
         buffer.writeln(line);
         if (includeNotes &&
             expense.note != null &&
@@ -217,7 +218,7 @@ final class TripExportBuilder {
         ..writeln(labels.settlementsTitle);
       for (final settlement in settlements) {
         buffer.writeln(
-          '- ${settlement.settlementDate.toIso()} · ${labels.transferLine(nameById[settlement.fromParticipantId] ?? settlement.fromParticipantId, nameById[settlement.toParticipantId] ?? settlement.toParticipantId, '${money(settlement.amountMinor)} ${trip.currencyCode}')}',
+          '- ${settlement.settlementDate.toIso()} · ${labels.transferLine(nameById[settlement.fromParticipantId] ?? settlement.fromParticipantId, nameById[settlement.toParticipantId] ?? settlement.toParticipantId, money(settlement.amountMinor, currencyCode: settlement.currencyCode))}',
         );
         if (includeNotes &&
             settlement.note != null &&
@@ -238,7 +239,7 @@ final class TripExportBuilder {
     required List<Expense> expenses,
     required Map<String, String> nameById,
     required Map<String, String> categoryById,
-    required String Function(int minor) money,
+    required String Function(int minor, {String? currencyCode}) money,
     required bool includeNotes,
   }) {
     final header = <Object?>[
@@ -259,8 +260,8 @@ final class TripExportBuilder {
           expense.title,
           categoryById[expense.categoryId] ?? expense.categoryId,
           nameById[expense.payerParticipantId] ?? expense.payerParticipantId,
-          money(expense.amountMinor),
-          trip.currencyCode,
+          money(expense.amountMinor, currencyCode: expense.currencyCode),
+          expense.currencyCode,
           expense.splitMethod.name,
           if (includeNotes) expense.note ?? '',
         ],
@@ -272,7 +273,7 @@ final class TripExportBuilder {
     required Trip trip,
     required List<Expense> expenses,
     required Map<String, String> nameById,
-    required String Function(int minor) money,
+    required String Function(int minor, {String? currencyCode}) money,
   }) {
     final rows = <List<Object?>>[
       [
@@ -299,7 +300,7 @@ final class TripExportBuilder {
     required Trip trip,
     required List<ParticipantBalance> balances,
     required Map<String, String> nameById,
-    required String Function(int minor) money,
+    required String Function(int minor, {String? currencyCode}) money,
   }) {
     final rows = <List<Object?>>[
       [
@@ -329,7 +330,7 @@ final class TripExportBuilder {
     required Trip trip,
     required List<Settlement> settlements,
     required Map<String, String> nameById,
-    required String Function(int minor) money,
+    required String Function(int minor, {String? currencyCode}) money,
     required bool includeNotes,
   }) {
     final rows = <List<Object?>>[
@@ -340,8 +341,8 @@ final class TripExportBuilder {
           nameById[settlement.fromParticipantId] ??
               settlement.fromParticipantId,
           nameById[settlement.toParticipantId] ?? settlement.toParticipantId,
-          money(settlement.amountMinor),
-          trip.currencyCode,
+          money(settlement.amountMinor, currencyCode: settlement.currencyCode),
+          settlement.currencyCode,
           if (includeNotes) settlement.note ?? '',
         ],
     ];

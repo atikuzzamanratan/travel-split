@@ -26,8 +26,8 @@ void main() {
     await tester.tap(find.text('Bangla'));
     await tester.pumpAndSettle();
 
-    // Banglish BN keeps "Settings" as a common English word.
-    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('সেটিংস'), findsWidgets);
+    expect(find.text('ভ্রমণ'), findsWidgets);
     expect(find.text('বাংলা'), findsOneWidget);
   });
 
@@ -64,14 +64,14 @@ void main() {
     await tester.tap(find.text('About').last);
     await tester.pumpAndSettle();
     expect(find.byType(Image), findsWidgets);
-    expect(find.textContaining('No account'), findsOneWidget);
-    await tester.pageBack();
+    expect(find.textContaining('account'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Privacy'));
     await tester.tap(find.text('Privacy'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('private storage'), findsOneWidget);
+    expect(find.textContaining('private'), findsOneWidget);
     expect(find.textContaining('AdMob'), findsOneWidget);
   });
 

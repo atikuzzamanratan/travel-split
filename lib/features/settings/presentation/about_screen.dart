@@ -31,10 +31,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(l10n.tagline, textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          Text(
-            l10n.settingsVersion(appVersion),
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.settingsVersion(appVersion), textAlign: TextAlign.center),
           const SizedBox(height: 24),
           Text(l10n.aboutBody, style: Theme.of(context).textTheme.bodyLarge),
         ],

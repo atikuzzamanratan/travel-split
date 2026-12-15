@@ -5,9 +5,12 @@ import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/core/currency/currency_amount.dart';
 import 'package:travelsplit/core/currency/currency_definition.dart';
 import 'package:travelsplit/core/currency/money_format.dart';
+import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/widgets/form_layout.dart';
+import 'package:travelsplit/core/widgets/unsaved_changes_scope.dart';
 import 'package:travelsplit/features/balances/domain/balance_models.dart';
 import 'package:travelsplit/features/balances/presentation/balances_providers.dart';
 import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
@@ -24,6 +27,7 @@ class SettlementFormScreen extends ConsumerStatefulWidget {
     this.prefillFromId,
     this.prefillToId,
     this.prefillAmountMinor,
+    this.prefillCurrencyCode,
   });
 
   final String tripId;
@@ -31,6 +35,7 @@ class SettlementFormScreen extends ConsumerStatefulWidget {
   final String? prefillFromId;
   final String? prefillToId;
   final int? prefillAmountMinor;
+  final String? prefillCurrencyCode;
 
   bool get isEditing => settlementId != null;
 
@@ -53,12 +58,21 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
   Settlement? _existing;
   var _loading = true;
   var _saving = false;
+  var _dirty = false;
   var _currencyCode = 'BDT';
   var _minorUnit = 2;
+
+  void _markDirty() {
+    if (_dirty || _loading || _saving) return;
+    setState(() => _dirty = true);
+  }
 
   @override
   void initState() {
     super.initState();
+    _amountController.addListener(_markDirty);
+    _noteController.addListener(_markDirty);
+    _methodController.addListener(_markDirty);
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
@@ -74,22 +88,39 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
 
     if (!mounted) return;
 
+    final tripCurrencies =
+        (await ref
+                .read(tripCurrencyRepositoryProvider)
+                .listByTrip(widget.tripId))
+            .valueOrNull ??
+        [];
+
     if (trip != null) {
-      _currencyCode = trip.currencyCode;
+      _currencyCode =
+          widget.prefillCurrencyCode?.toUpperCase() ?? trip.currencyCode;
       _minorUnit = trip.currencyMinorUnit;
+    } else if (widget.prefillCurrencyCode != null) {
+      _currencyCode = widget.prefillCurrencyCode!.toUpperCase();
+    }
+    for (final currency in tripCurrencies) {
+      if (currency.currencyCode == _currencyCode) {
+        _minorUnit = currency.currencyMinorUnit;
+        break;
+      }
     }
 
     if (participants.length < 2) {
       setState(() => _loading = false);
+      if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: Text(l10n.participantsNeededTitle),
           content: Text(l10n.settleNeedTwoPeople),
           actions: [
             FilledButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: Text(l10n.commonOk),
             ),
           ],
@@ -134,9 +165,16 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
       _existing = existing;
       _fromId = existing.fromParticipantId;
       _toId = existing.toParticipantId;
+      _currencyCode = existing.currencyCode;
       _date = existing.settlementDate;
       _noteController.text = existing.note ?? '';
       _methodController.text = existing.paymentMethodLabel ?? '';
+      for (final currency in tripCurrencies) {
+        if (currency.currencyCode == _currencyCode) {
+          _minorUnit = currency.currencyMinorUnit;
+          break;
+        }
+      }
       _amountController.text = formatMinorUnits(
         minorUnits: existing.amountMinor,
         currencyCode: _currencyCode,
@@ -149,14 +187,20 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
 
   @override
   void dispose() {
-    _amountController.dispose();
-    _noteController.dispose();
-    _methodController.dispose();
+    _amountController
+      ..removeListener(_markDirty)
+      ..dispose();
+    _noteController
+      ..removeListener(_markDirty)
+      ..dispose();
+    _methodController
+      ..removeListener(_markDirty)
+      ..dispose();
     super.dispose();
   }
 
   CurrencyDefinition get _currency =>
-      CurrencyDefinition(code: _currencyCode, minorUnit: _minorUnit);
+      SupportedCurrencies.byCode(_currencyCode);
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
@@ -174,7 +218,9 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
     }
 
     final summary = await ref.read(
-      tripBalanceSummaryProvider(widget.tripId).future,
+      tripBalanceSummaryForCurrencyProvider(
+        CurrencyBalanceKey(widget.tripId, _currencyCode),
+      ).future,
     );
     if (!mounted) return;
     var balances = summary.balances;
@@ -232,6 +278,7 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
               fromParticipantId: _fromId!,
               toParticipantId: _toId!,
               amountMinor: amount.valueOrNull!.minorUnits,
+              currencyCode: _currencyCode,
               settlementDate: _date,
               note: note.isEmpty ? null : note,
               paymentMethodLabel: method.isEmpty ? null : method,
@@ -244,17 +291,22 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
             fromParticipantId: _fromId!,
             toParticipantId: _toId!,
             amountMinor: amount.valueOrNull!.minorUnits,
+            currencyCode: _currencyCode,
             settlementDate: _date,
             note: note.isEmpty ? null : note,
             paymentMethodLabel: method.isEmpty ? null : method,
           );
 
     if (!mounted) return;
-    setState(() => _saving = false);
+    setState(() {
+      _saving = false;
+      _dirty = false;
+    });
 
     result.fold(
       onSuccess: (_) {
         ref.invalidate(settlementsByTripProvider(widget.tripId));
+        ref.invalidate(multiCurrencyBalanceSummaryProvider(widget.tripId));
         ref.invalidate(tripBalanceSummaryProvider(widget.tripId));
         ref.invalidate(settlementSuggestionsProvider(widget.tripId));
         ScaffoldMessenger.of(context)
@@ -287,14 +339,20 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
       );
     }
 
-    final trip = tripAsync.asData?.value;
-    if (trip != null) {
-      _currencyCode = trip.currencyCode;
-      _minorUnit = trip.currencyMinorUnit;
-    }
     final participants = participantsAsync.asData?.value ?? [];
+    final currenciesAsync = ref.watch(tripCurrenciesProvider(widget.tripId));
+    final tripCurrencies = currenciesAsync.asData?.value ?? [];
+    final currencyCodes = {
+      _currencyCode,
+      for (final c in tripCurrencies) c.currencyCode,
+      if (tripAsync.asData?.value != null)
+        tripAsync.asData!.value!.currencyCode,
+    }.toList()
+      ..sort();
 
-    return Scaffold(
+    return UnsavedChangesScope(
+      isDirty: _dirty,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           widget.isEditing ? l10n.settleEditTitle : l10n.settleCreateTitle,
@@ -303,7 +361,7 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: FormLayout.edgePadding,
           children: [
             Text(
               l10n.settleRecordedLabel,
@@ -311,7 +369,38 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 12),
+            FormLayout.sectionGap,
+            InputDecorator(
+              decoration: InputDecoration(labelText: l10n.settleCurrencyFilter),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: currencyCodes.contains(_currencyCode)
+                      ? _currencyCode
+                      : currencyCodes.firstOrNull,
+                  items: [
+                    for (final code in currencyCodes)
+                      DropdownMenuItem(value: code, child: Text(code)),
+                  ],
+                  onChanged: widget.isEditing
+                      ? null
+                      : (value) {
+                          if (value == null) return;
+                          setState(() {
+                            _dirty = true;
+                            _currencyCode = value;
+                            for (final currency in tripCurrencies) {
+                              if (currency.currencyCode == value) {
+                                _minorUnit = currency.currencyMinorUnit;
+                                break;
+                              }
+                            }
+                          });
+                        },
+                ),
+              ),
+            ),
+            FormLayout.fieldGap,
             InputDecorator(
               decoration: InputDecoration(labelText: l10n.settleFromLabel),
               child: DropdownButtonHideUnderline(
@@ -322,11 +411,14 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
                     for (final p in participants)
                       DropdownMenuItem(value: p.id, child: Text(p.displayName)),
                   ],
-                  onChanged: (value) => setState(() => _fromId = value),
+                  onChanged: (value) => setState(() {
+                    _fromId = value;
+                    _dirty = true;
+                  }),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            FormLayout.fieldGap,
             InputDecorator(
               decoration: InputDecoration(labelText: l10n.settleToLabel),
               child: DropdownButtonHideUnderline(
@@ -337,18 +429,22 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
                     for (final p in participants)
                       DropdownMenuItem(value: p.id, child: Text(p.displayName)),
                   ],
-                  onChanged: (value) => setState(() => _toId = value),
+                  onChanged: (value) => setState(() {
+                    _toId = value;
+                    _dirty = true;
+                  }),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            FormLayout.fieldGap,
             TextFormField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: '${l10n.expenseAmountLabel} ($_currencyCode)',
+                labelText:
+                    '${l10n.expenseAmountLabel} (${SupportedCurrencies.symbolFor(_currencyCode)})',
               ),
               validator: (value) {
                 final parsed = CurrencyAmount.parseNormalized(
@@ -361,36 +457,37 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
                 return null;
               },
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.expenseDateLabel),
-              subtitle: Text(_date.toIso()),
-              trailing: IconButton(
-                icon: const Icon(Icons.calendar_today_outlined),
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime(_date.year, _date.month, _date.day),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() => _date = DateOnly.fromDateTime(picked));
-                  }
-                },
-              ),
+            FormLayout.fieldGap,
+            FormDateField(
+              label: l10n.expenseDateLabel,
+              value: _date.toIso(),
+              onPick: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime(_date.year, _date.month, _date.day),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                );
+                if (picked != null) {
+                  setState(() {
+                    _date = DateOnly.fromDateTime(picked);
+                    _dirty = true;
+                  });
+                }
+              },
             ),
+            FormLayout.fieldGap,
             TextFormField(
               controller: _methodController,
               decoration: InputDecoration(labelText: l10n.settleMethodLabel),
             ),
-            const SizedBox(height: 12),
+            FormLayout.fieldGap,
             TextFormField(
               controller: _noteController,
-              maxLines: 2,
+              maxLines: 3,
               decoration: InputDecoration(labelText: l10n.expenseNoteLabel),
             ),
-            const SizedBox(height: 24),
+            FormLayout.sectionGap,
             FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving
@@ -401,13 +498,25 @@ class _SettlementFormScreenState extends ConsumerState<SettlementFormScreen> {
                     )
                   : Text(l10n.commonSave),
             ),
+            const SizedBox(height: 8),
             TextButton(
-              onPressed: _saving ? null : () => context.pop(),
+              onPressed: _saving
+                  ? null
+                  : () async {
+                      if (_dirty) {
+                        final discard =
+                            await UnsavedChangesScope.confirmDiscard(context);
+                        if (!context.mounted || !discard) return;
+                        setState(() => _dirty = false);
+                      }
+                      if (context.mounted) context.pop();
+                    },
               child: Text(l10n.commonCancel),
             ),
           ],
         ),
       ),
+    ),
     );
   }
 }

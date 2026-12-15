@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travelsplit/core/time/date_only.dart';
 import 'package:travelsplit/features/balances/domain/balance_models.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
 import 'package:travelsplit/features/export/domain/trip_export_builder.dart';
@@ -82,7 +83,7 @@ void main() {
       expensesCsv,
       contains('date,title,category,payer,total,currency,split_method'),
     );
-    expect(expensesCsv, contains('100.00'));
+    expect(expensesCsv, contains('৳100.00'));
     expect(expensesCsv, contains('BDT'));
     expect(expensesCsv, isNot(contains('secret note')));
 
@@ -175,6 +176,7 @@ final _expenses = [
     categoryId: 'c1',
     payerParticipantId: 'p1',
     splitMethod: SplitMethod.equal,
+    kind: ExpenseKind.standard,
     allocations: const [
       SplitAllocation(participantId: 'p1', amountMinor: 5000),
       SplitAllocation(participantId: 'p2', amountMinor: 5000),
@@ -191,6 +193,7 @@ final _settlements = [
     fromParticipantId: 'p2',
     toParticipantId: 'p1',
     amountMinor: 2500,
+    currencyCode: 'BDT',
     settlementDate: const DateOnly(2026, 12, 11),
     note: 'keep private',
     createdAt: _created,

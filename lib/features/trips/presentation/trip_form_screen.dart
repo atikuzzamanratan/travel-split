@@ -1,14 +1,21 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/core/currency/currency_definition.dart';
 import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/widgets/form_layout.dart';
+import 'package:travelsplit/core/widgets/unsaved_changes_scope.dart';
 import 'package:travelsplit/features/settings/presentation/settings_providers.dart';
+import 'package:travelsplit/features/trips/data/trip_cover_store.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
+import 'package:travelsplit/features/trips/domain/trip_currency.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
 class TripFormScreen extends ConsumerStatefulWidget {
@@ -27,14 +34,24 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   final _nameController = TextEditingController();
   final _destinationController = TextEditingController();
   final _notesController = TextEditingController();
+  final _picker = ImagePicker();
 
   CurrencyDefinition _currency = CurrencyDefinition.bdt;
   DateOnly? _startDate;
   DateOnly? _endDate;
   Trip? _existing;
+  String? _coverPath;
+  String? _pendingCoverPath;
+  var _clearCover = false;
   var _loadingExisting = false;
   var _saving = false;
   var _didInitDefaults = false;
+  var _dirty = false;
+
+  void _markDirty() {
+    if (_dirty || _loadingExisting || _saving) return;
+    setState(() => _dirty = true);
+  }
 
   @override
   void didChangeDependencies() {
@@ -76,12 +93,10 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
           _nameController.text = trip.name;
           _destinationController.text = trip.destination ?? '';
           _notesController.text = trip.notes ?? '';
-          _currency = CurrencyDefinition(
-            code: trip.currencyCode,
-            minorUnit: trip.currencyMinorUnit,
-          );
+          _currency = SupportedCurrencies.byCode(trip.currencyCode);
           _startDate = trip.startDate;
           _endDate = trip.endDate;
+          _coverPath = trip.coverImagePath;
           _loadingExisting = false;
         });
       },
@@ -95,12 +110,109 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _nameController.addListener(_markDirty);
+    _destinationController.addListener(_markDirty);
+    _notesController.addListener(_markDirty);
+  }
+
+  @override
   void dispose() {
-    _nameController.dispose();
-    _destinationController.dispose();
-    _notesController.dispose();
+    _nameController
+      ..removeListener(_markDirty)
+      ..dispose();
+    _destinationController
+      ..removeListener(_markDirty)
+      ..dispose();
+    _notesController
+      ..removeListener(_markDirty)
+      ..dispose();
     super.dispose();
   }
+
+  Future<void> _pickCover() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (file == null || !mounted) return;
+    setState(() {
+      _pendingCoverPath = file.path;
+      _clearCover = false;
+      _dirty = true;
+    });
+  }
+
+  void _removeCover() {
+    setState(() {
+      _pendingCoverPath = null;
+      _clearCover = true;
+      _coverPath = null;
+      _dirty = true;
+    });
+  }
+
+  Future<void> _addTripCurrency(
+    BuildContext context,
+    List<CurrencyDefinition> currencies,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final tripId = widget.tripId;
+    if (tripId == null) return;
+
+    final existing =
+        ref.read(tripCurrenciesProvider(tripId)).asData?.value ?? [];
+    final existingCodes = {for (final c in existing) c.currencyCode};
+    final available = [
+      for (final currency in currencies)
+        if (!existingCodes.contains(currency.code)) currency,
+    ];
+    if (available.isEmpty) return;
+
+    final selected = await showDialog<CurrencyDefinition>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.tripCurrenciesAdd),
+        children: [
+          for (final currency in available)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, currency),
+              child: Text(
+                currency.hasSymbol
+                    ? '${currency.displayMark} ${currency.code}'
+                    : currency.code,
+              ),
+            ),
+        ],
+      ),
+    );
+    if (selected == null || !mounted) return;
+
+    final result = await ref.read(tripCurrencyRepositoryProvider).add(
+          tripId: tripId,
+          currencyCode: selected.code,
+          currencyMinorUnit: selected.minorUnit,
+          symbol: selected.hasSymbol ? selected.symbol : null,
+        );
+    if (!mounted) return;
+    result.fold(
+      onSuccess: (_) {
+        ref.invalidate(tripCurrenciesProvider(tripId));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.tripCurrencyAdded)),
+        );
+      },
+      onFailure: (failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failureMessage(failure))),
+        );
+      },
+    );
+  }
+
+  String? get _previewCoverPath => _pendingCoverPath ?? _coverPath;
 
   Future<void> _pickDate({required bool isStart}) async {
     final initial = isStart
@@ -125,6 +237,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
       } else {
         _endDate = value;
       }
+      _dirty = true;
     });
   }
 
@@ -149,6 +262,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
               currencyCode: _currency.code,
               currencyMinorUnit: _currency.minorUnit,
               notes: notes.isEmpty ? null : notes,
+              coverImagePath: _clearCover ? null : _coverPath,
               status: _existing!.status,
               createdAt: _existing!.createdAt,
               updatedAt: _existing!.updatedAt,
@@ -165,22 +279,47 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
           );
 
     if (!mounted) return;
-    setState(() => _saving = false);
 
     await result.fold(
       onSuccess: (trip) async {
+        var saved = trip;
+        await ref.read(tripCurrencyRepositoryProvider).add(
+              tripId: trip.id,
+              currencyCode: _currency.code,
+              currencyMinorUnit: _currency.minorUnit,
+              symbol: _currency.hasSymbol ? _currency.symbol : null,
+            );
+        if (_clearCover && _existing?.coverImagePath != null) {
+          await TripCoverStore.deleteCover(_existing!.coverImagePath);
+        }
+        if (_pendingCoverPath != null) {
+          final path = await TripCoverStore.saveCover(
+            tripId: trip.id,
+            sourcePath: _pendingCoverPath!,
+          );
+          final update = await repo.update(trip.copyWith(coverImagePath: path));
+          saved = update.valueOrNull ?? trip;
+        }
+        if (!mounted) return;
+        setState(() {
+          _saving = false;
+          _dirty = false;
+        });
+        ref.invalidate(tripCurrenciesProvider(trip.id));
         refreshTripLists(ref);
-        ref.invalidate(tripProvider(trip.id));
+        ref.invalidate(tripProvider(saved.id));
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.tripSaved)));
         if (widget.isEditing) {
           context.pop();
         } else {
           context.pop();
-          context.push('/trips/${trip.id}');
+          context.push('/trips/${saved.id}');
         }
       },
       onFailure: (failure) async {
+        if (!mounted) return;
+        setState(() => _saving = false);
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(failureMessage(failure))));
       },
@@ -202,13 +341,20 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
       );
     }
 
+    final catalog = ref.watch(catalogCurrenciesProvider);
     final currencies = [
-      ...SupportedCurrencies.all,
-      if (!SupportedCurrencies.all.any((c) => c.code == _currency.code))
-        _currency,
+      ...catalog,
+      if (!catalog.any((c) => c.code == _currency.code)) _currency,
     ];
+    final tripCurrencies = widget.isEditing && widget.tripId != null
+        ? ref.watch(tripCurrenciesProvider(widget.tripId!)).asData?.value ??
+            const <TripCurrency>[]
+        : const <TripCurrency>[];
+    final preview = _previewCoverPath;
 
-    return Scaffold(
+    return UnsavedChangesScope(
+      isDirty: _dirty,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           widget.isEditing ? l10n.tripEditTitle : l10n.tripCreateTitle,
@@ -217,8 +363,65 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: FormLayout.edgePadding,
           children: [
+            Center(
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 48,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
+                    backgroundImage:
+                        preview != null && File(preview).existsSync()
+                        ? FileImage(File(preview))
+                        : null,
+                    child: preview != null && File(preview).existsSync()
+                        ? null
+                        : Icon(
+                            Icons.photo_camera_outlined,
+                            size: 36,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                          ),
+                  ),
+                  FormLayout.sectionTitleGap,
+                  Text(
+                    l10n.tripCoverLabel,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.tripCoverHint,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  FormLayout.sectionTitleGap,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _pickCover,
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                        label: Text(l10n.tripCoverAdd),
+                      ),
+                      if (preview != null)
+                        TextButton(
+                          onPressed: _removeCover,
+                          child: Text(l10n.tripCoverRemove),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            FormLayout.sectionGap,
             TextFormField(
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
@@ -230,15 +433,17 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            FormLayout.fieldGap,
             TextFormField(
               controller: _destinationController,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(labelText: l10n.tripDestinationLabel),
             ),
-            const SizedBox(height: 16),
+            FormLayout.fieldGap,
             InputDecorator(
-              decoration: InputDecoration(labelText: l10n.tripCurrencyLabel),
+              decoration: InputDecoration(
+                labelText: l10n.tripDefaultCurrencyLabel,
+              ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   isExpanded: true,
@@ -248,66 +453,122 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                       DropdownMenuItem(
                         value: currency.code,
                         child: Text(
-                          '${currency.code} (${currency.minorUnit} dp)',
+                          currency.hasSymbol
+                              ? '${currency.displayMark} ${currency.code}'
+                              : currency.code,
                         ),
                       ),
                   ],
                   onChanged: (code) {
                     if (code == null) return;
-                    setState(
-                      () => _currency = SupportedCurrencies.byCode(code),
-                    );
+                    setState(() {
+                      _currency = SupportedCurrencies.resolve(
+                        code,
+                        custom: ref.read(customCurrenciesProvider),
+                      );
+                      _dirty = true;
+                    });
                   },
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.tripStartDateLabel),
-              subtitle: Text(_startDate?.toIso() ?? l10n.commonOptional),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_startDate != null)
-                    IconButton(
-                      onPressed: () => setState(() => _startDate = null),
-                      icon: const Icon(Icons.clear),
-                    ),
-                  IconButton(
-                    onPressed: () => _pickDate(isStart: true),
-                    icon: const Icon(Icons.calendar_today_outlined),
-                  ),
-                ],
+            if (widget.isEditing) ...[
+              const SizedBox(height: 16),
+              Text(
+                l10n.tripCurrenciesTitle,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.tripEndDateLabel),
-              subtitle: Text(_endDate?.toIso() ?? l10n.commonOptional),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_endDate != null)
-                    IconButton(
-                      onPressed: () => setState(() => _endDate = null),
-                      icon: const Icon(Icons.clear),
-                    ),
-                  IconButton(
-                    onPressed: () => _pickDate(isStart: false),
-                    icon: const Icon(Icons.calendar_today_outlined),
-                  ),
-                ],
+              Text(
+                l10n.tripCurrenciesHint,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
+              const SizedBox(height: 8),
+              for (final currency in tripCurrencies)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    currency.symbol == null || currency.symbol!.trim().isEmpty
+                        ? currency.currencyCode
+                        : '${currency.displayMark} ${currency.currencyCode}',
+                  ),
+                  trailing: currency.currencyCode == _currency.code
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            final result = await ref
+                                .read(tripCurrencyRepositoryProvider)
+                                .remove(
+                                  tripId: widget.tripId!,
+                                  currencyCode: currency.currencyCode,
+                                );
+                            if (!context.mounted) return;
+                            result.fold(
+                              onSuccess: (_) {
+                                ref.invalidate(
+                                  tripCurrenciesProvider(widget.tripId!),
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.tripCurrencyRemoved),
+                                  ),
+                                );
+                              },
+                              onFailure: (_) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.tripCurrencyInUse),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => _addTripCurrency(context, currencies),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.tripCurrenciesAdd),
+                ),
+              ),
+            ],
+            FormLayout.fieldGap,
+            FormDateField(
+              label: l10n.tripStartDateLabel,
+              value: _startDate?.toIso() ?? l10n.commonOptional,
+              onPick: () => _pickDate(isStart: true),
+              onClear: _startDate == null
+                  ? null
+                  : () => setState(() {
+                        _startDate = null;
+                        _dirty = true;
+                      }),
             ),
-            const SizedBox(height: 8),
+            FormLayout.fieldGap,
+            FormDateField(
+              label: l10n.tripEndDateLabel,
+              value: _endDate?.toIso() ?? l10n.commonOptional,
+              helperText: l10n.tripEndDateHint,
+              onPick: () => _pickDate(isStart: false),
+              onClear: _endDate == null
+                  ? null
+                  : () => setState(() {
+                        _endDate = null;
+                        _dirty = true;
+                      }),
+            ),
+            FormLayout.fieldGap,
             TextFormField(
               controller: _notesController,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(labelText: l10n.tripNotesLabel),
             ),
-            const SizedBox(height: 24),
+            FormLayout.sectionGap,
             FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving
@@ -318,13 +579,25 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                     )
                   : Text(l10n.commonSave),
             ),
+            const SizedBox(height: 8),
             TextButton(
-              onPressed: _saving ? null : () => context.pop(),
+              onPressed: _saving
+                  ? null
+                  : () async {
+                      if (_dirty) {
+                        final discard =
+                            await UnsavedChangesScope.confirmDiscard(context);
+                        if (!context.mounted || !discard) return;
+                        setState(() => _dirty = false);
+                      }
+                      if (context.mounted) context.pop();
+                    },
               child: Text(l10n.commonCancel),
             ),
           ],
         ),
       ),
+    ),
     );
   }
 }

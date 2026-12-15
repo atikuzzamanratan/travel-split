@@ -1,6 +1,7 @@
 import 'package:travelsplit/core/errors/result.dart';
 import 'package:travelsplit/core/time/date_only.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
 
@@ -15,6 +16,7 @@ abstract interface class ExpenseRepository {
     required String payerParticipantId,
     required SplitMethod splitMethod,
     required List<SplitAllocation> allocations,
+    ExpenseKind kind = ExpenseKind.standard,
     String? note,
   });
 

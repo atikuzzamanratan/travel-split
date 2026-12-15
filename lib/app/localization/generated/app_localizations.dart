@@ -212,6 +212,36 @@ abstract class AppLocalizations {
   /// **'End date'**
   String get tripEndDateLabel;
 
+  /// No description provided for @tripEndDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can extend or shorten this later.'**
+  String get tripEndDateHint;
+
+  /// No description provided for @tripCoverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip photo'**
+  String get tripCoverLabel;
+
+  /// No description provided for @tripCoverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional cover picture for this trip.'**
+  String get tripCoverHint;
+
+  /// No description provided for @tripCoverAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get tripCoverAdd;
+
+  /// No description provided for @tripCoverRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get tripCoverRemove;
+
   /// No description provided for @tripNotesLabel.
   ///
   /// In en, this message translates to:
@@ -283,6 +313,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Archived'**
   String get tripStatusArchived;
+
+  /// No description provided for @tripStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tripStatusActive;
+
+  /// No description provided for @tripStatusChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get tripStatusChange;
+
+  /// No description provided for @tripCardPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get tripCardPlaceLabel;
+
+  /// No description provided for @tripCardDatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get tripCardDatesLabel;
+
+  /// No description provided for @tripCardTotalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Days: {count}'**
+  String tripCardTotalDays(String count);
+
+  /// No description provided for @tripCardCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get tripCardCurrencyLabel;
+
+  /// No description provided for @tripsHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trips and shared costs, offline.'**
+  String get tripsHomeSubtitle;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved input. If you leave now, those changes will be lost.'**
+  String get unsavedChangesBody;
+
+  /// No description provided for @unsavedChangesDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get unsavedChangesDiscard;
 
   /// No description provided for @tripOverviewHint.
   ///
@@ -388,13 +478,13 @@ abstract class AppLocalizations {
   /// No description provided for @settleHistoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Recorded settlements'**
+  /// **'Payment history'**
   String get settleHistoryTitle;
 
   /// No description provided for @settleHistoryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No settlements recorded yet.'**
+  /// **'No payments logged yet.'**
   String get settleHistoryEmpty;
 
   /// No description provided for @settleTransferLine.
@@ -403,40 +493,46 @@ abstract class AppLocalizations {
   /// **'{from} → {to} · {amount}'**
   String settleTransferLine(String from, String to, String amount);
 
+  /// No description provided for @settleTransferPair.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String settleTransferPair(String from, String to);
+
   /// No description provided for @settleRecordedLabel.
   ///
   /// In en, this message translates to:
-  /// **'Recorded in app (offline)'**
+  /// **'Logged in app (offline)'**
   String get settleRecordedLabel;
 
   /// No description provided for @settleSuggestionLabel.
   ///
   /// In en, this message translates to:
-  /// **'Suggestion'**
+  /// **'Suggested'**
   String get settleSuggestionLabel;
 
   /// No description provided for @settleMarkRecorded.
   ///
   /// In en, this message translates to:
-  /// **'Mark recorded'**
+  /// **'Log payment'**
   String get settleMarkRecorded;
 
   /// No description provided for @settleAddCta.
   ///
   /// In en, this message translates to:
-  /// **'Record settlement'**
+  /// **'Log payment'**
   String get settleAddCta;
 
   /// No description provided for @settleCreateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Record settlement'**
+  /// **'Log payment'**
   String get settleCreateTitle;
 
   /// No description provided for @settleEditTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit settlement'**
+  /// **'Edit payment'**
   String get settleEditTitle;
 
   /// No description provided for @settleFromLabel.
@@ -460,25 +556,25 @@ abstract class AppLocalizations {
   /// No description provided for @settleSaved.
   ///
   /// In en, this message translates to:
-  /// **'Settlement saved.'**
+  /// **'Payment saved.'**
   String get settleSaved;
 
   /// No description provided for @settleNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Settlement not found.'**
+  /// **'Payment not found.'**
   String get settleNotFound;
 
   /// No description provided for @settleNeedTwoPeople.
   ///
   /// In en, this message translates to:
-  /// **'Add at least two people before recording a settlement.'**
+  /// **'Add at least two people before logging a payment.'**
   String get settleNeedTwoPeople;
 
   /// No description provided for @settleDeleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this settlement?'**
+  /// **'Delete this payment?'**
   String get settleDeleteTitle;
 
   /// No description provided for @settleDeleteBody.
@@ -490,7 +586,7 @@ abstract class AppLocalizations {
   /// No description provided for @settleDeletedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Settlement deleted.'**
+  /// **'Payment deleted.'**
   String get settleDeletedMessage;
 
   /// No description provided for @participantsTitle.
@@ -568,7 +664,7 @@ abstract class AppLocalizations {
   /// No description provided for @participantDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'You can remove them only if they have no expenses or settlements yet.'**
+  /// **'You can fully remove them only if they have no expenses or settlements. Or mark them as left instead.'**
   String get participantDeleteBody;
 
   /// No description provided for @participantDuplicateTitle.
@@ -594,6 +690,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add at least one person before saving an expense.'**
   String get participantsNeededBody;
+
+  /// No description provided for @participantLeaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as left'**
+  String get participantLeaveAction;
+
+  /// No description provided for @participantLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Member left the trip?'**
+  String get participantLeaveTitle;
+
+  /// No description provided for @participantLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They only share expenses up to the leave date. The trip continues with everyone else.'**
+  String get participantLeaveBody;
+
+  /// No description provided for @participantLeaveDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Left on'**
+  String get participantLeaveDateLabel;
+
+  /// No description provided for @participantLeftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get participantLeftBadge;
+
+  /// No description provided for @participantLeftUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared until {date}'**
+  String participantLeftUntil(String date);
+
+  /// No description provided for @participantRejoinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin'**
+  String get participantRejoinAction;
+
+  /// No description provided for @participantRejoinedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Member is active again.'**
+  String get participantRejoinedMessage;
+
+  /// No description provided for @participantLeftMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Member marked as left.'**
+  String get participantLeftMessage;
 
   /// No description provided for @expensesTitle.
   ///
@@ -673,6 +823,12 @@ abstract class AppLocalizations {
   /// **'Who paid?'**
   String get expensePayerLabel;
 
+  /// No description provided for @expenseListPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name}'**
+  String expenseListPaidBy(String name);
+
   /// No description provided for @expenseNoteLabel.
   ///
   /// In en, this message translates to:
@@ -750,6 +906,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expense not found.'**
   String get expenseNotFound;
+
+  /// No description provided for @expensePhotosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos (max 2)'**
+  String get expensePhotosLabel;
+
+  /// No description provided for @expensePhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipt or expense photos.'**
+  String get expensePhotosHint;
+
+  /// No description provided for @expensePhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get expensePhotoAdd;
+
+  /// No description provided for @expensePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get expensePhotoRemove;
+
+  /// No description provided for @expensePhotoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 2 photos.'**
+  String get expensePhotoLimit;
 
   /// No description provided for @splitEqual.
   ///
@@ -943,6 +1129,168 @@ abstract class AppLocalizations {
   /// **'Used when you make a new trip.'**
   String get settingsDefaultCurrencyHint;
 
+  /// No description provided for @settingsCurrencyMarkPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency mark position'**
+  String get settingsCurrencyMarkPosition;
+
+  /// No description provided for @settingsCurrencyMarkPositionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the symbol or code before or after amounts.'**
+  String get settingsCurrencyMarkPositionHint;
+
+  /// No description provided for @settingsCurrencyMarkPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Before amount'**
+  String get settingsCurrencyMarkPrefix;
+
+  /// No description provided for @settingsCurrencyMarkSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'After amount'**
+  String get settingsCurrencyMarkSuffix;
+
+  /// No description provided for @settingsAddCustomCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom currency'**
+  String get settingsAddCustomCurrency;
+
+  /// No description provided for @settingsCustomCurrencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom currency'**
+  String get settingsCustomCurrencyTitle;
+
+  /// No description provided for @settingsCurrencyCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency code'**
+  String get settingsCurrencyCodeLabel;
+
+  /// No description provided for @settingsCurrencyCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: CAD, THB, NPR'**
+  String get settingsCurrencyCodeHint;
+
+  /// No description provided for @settingsCurrencyCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a currency code.'**
+  String get settingsCurrencyCodeRequired;
+
+  /// No description provided for @settingsCurrencySymbolLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol (optional)'**
+  String get settingsCurrencySymbolLabel;
+
+  /// No description provided for @settingsCurrencySymbolHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to show the code instead.'**
+  String get settingsCurrencySymbolHint;
+
+  /// No description provided for @settingsCurrencyDecimalsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal places'**
+  String get settingsCurrencyDecimalsLabel;
+
+  /// No description provided for @settingsCustomCurrencySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom currency saved.'**
+  String get settingsCustomCurrencySaved;
+
+  /// No description provided for @settingsCustomCurrenciesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your currencies'**
+  String get settingsCustomCurrenciesTitle;
+
+  /// No description provided for @tripCurrenciesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip currencies'**
+  String get tripCurrenciesTitle;
+
+  /// No description provided for @tripCurrenciesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'International trips can track each currency separately. No conversion.'**
+  String get tripCurrenciesHint;
+
+  /// No description provided for @tripCurrenciesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add currency'**
+  String get tripCurrenciesAdd;
+
+  /// No description provided for @tripCurrenciesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the default currency is available.'**
+  String get tripCurrenciesEmpty;
+
+  /// No description provided for @tripCurrencyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This currency has expenses or payments, so it can’t be removed.'**
+  String get tripCurrencyInUse;
+
+  /// No description provided for @tripCurrencyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency added to this trip.'**
+  String get tripCurrencyAdded;
+
+  /// No description provided for @tripCurrencyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency removed.'**
+  String get tripCurrencyRemoved;
+
+  /// No description provided for @tripDefaultCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default for new entries'**
+  String get tripDefaultCurrencyLabel;
+
+  /// No description provided for @expenseKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get expenseKindLabel;
+
+  /// No description provided for @expenseKindStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expenseKindStandard;
+
+  /// No description provided for @expenseKindAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance / deposit'**
+  String get expenseKindAdvance;
+
+  /// No description provided for @expenseKindAdvanceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get expenseKindAdvanceBadge;
+
+  /// No description provided for @settleCurrencyFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get settleCurrencyFilter;
+
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:
@@ -1086,6 +1434,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional'**
   String get commonOptional;
+
+  /// No description provided for @commonShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get commonShare;
 }
 
 class _AppLocalizationsDelegate

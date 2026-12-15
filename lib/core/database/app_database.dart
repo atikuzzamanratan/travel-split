@@ -11,7 +11,9 @@ part 'app_database.g.dart';
     ExpenseCategories,
     Expenses,
     ExpenseAllocations,
+    ExpensePhotos,
     Settlements,
+    TripCurrencies,
     AppSettings,
   ],
 )
@@ -23,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forExecutor(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -32,7 +34,37 @@ class AppDatabase extends _$AppDatabase {
       await _seedDefaultCategories();
     },
     onUpgrade: (Migrator m, int from, int to) async {
-      // Schema v1 is the initial release. Future migrations go here.
+      if (from < 2) {
+        await m.addColumn(participants, participants.leftOn);
+        await m.createTable(expensePhotos);
+      }
+      if (from < 3) {
+        await m.addColumn(trips, trips.coverImagePath);
+      }
+      if (from < 4) {
+        await m.addColumn(expenses, expenses.kind);
+        await m.addColumn(settlements, settlements.currencyCode);
+        await m.createTable(tripCurrencies);
+        await customStatement('''
+          UPDATE settlements
+          SET currency_code = (
+            SELECT currency_code FROM trips WHERE trips.id = settlements.trip_id
+          )
+        ''');
+        await customStatement('''
+          INSERT OR IGNORE INTO trip_currencies
+            (trip_id, currency_code, symbol, currency_minor_unit, created_at)
+          SELECT id, currency_code, NULL, currency_minor_unit, created_at
+          FROM trips
+        ''');
+        await customStatement('''
+          INSERT OR IGNORE INTO trip_currencies
+            (trip_id, currency_code, symbol, currency_minor_unit, created_at)
+          SELECT DISTINCT e.trip_id, e.currency_code, NULL, t.currency_minor_unit, e.created_at
+          FROM expenses e
+          INNER JOIN trips t ON t.id = e.trip_id
+        ''');
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -100,7 +132,7 @@ class AppDatabase extends _$AppDatabase {
     ];
 
     await batch((batch) {
-      batch.insertAll(expenseCategories, defaults);
+      batch.insertAll(expenseCategories, defaults, mode: InsertMode.insertOrIgnore);
     });
   }
 }

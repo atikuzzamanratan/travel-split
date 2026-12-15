@@ -6,6 +6,7 @@ import 'package:travelsplit/core/errors/result.dart';
 import 'package:travelsplit/core/ids/id_generator.dart';
 import 'package:travelsplit/core/time/date_only.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
 import 'package:travelsplit/features/expenses/domain/expense_repository.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
@@ -30,6 +31,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
     required String payerParticipantId,
     required SplitMethod splitMethod,
     required List<SplitAllocation> allocations,
+    ExpenseKind kind = ExpenseKind.standard,
     String? note,
   }) async {
     try {
@@ -59,6 +61,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
                 categoryId: categoryId,
                 payerParticipantId: payerParticipantId,
                 splitMethod: splitMethod.name,
+                kind: Value(kind.storageValue),
                 createdAt: now,
                 updatedAt: now,
                 note: Value(note),
@@ -101,6 +104,7 @@ final class DriftExpenseRepository implements ExpenseRepository {
                 categoryId: Value(expense.categoryId),
                 payerParticipantId: Value(expense.payerParticipantId),
                 splitMethod: Value(expense.splitMethod.name),
+                kind: Value(expense.kind.storageValue),
                 note: Value(expense.note),
                 updatedAt: Value(now),
               ),

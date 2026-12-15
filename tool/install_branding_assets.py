@@ -6,10 +6,10 @@ from pathlib import Path
 from PIL import Image
 
 SRC_ICON = Path(
-    r"C:\Users\hp\.cursor\projects\d-Android-Projects-MyProjects-travel-split\assets\travelsplit_app_icon.jpg"
+    r"C:\Users\hp\.cursor\projects\d-Android-Projects-MyProjects-travel-split\assets\travelsplit_icon_blue.jpg"
 )
 SRC_LOGO = Path(
-    r"C:\Users\hp\.cursor\projects\d-Android-Projects-MyProjects-travel-split\assets\travelsplit_logo.jpg"
+    r"C:\Users\hp\.cursor\projects\d-Android-Projects-MyProjects-travel-split\assets\travelsplit_logo_blue.jpg"
 )
 ROOT = Path(__file__).resolve().parents[1]
 BRAND = ROOT / "assets" / "branding"

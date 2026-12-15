@@ -1,4 +1,5 @@
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
 
@@ -13,6 +14,7 @@ final class Expense {
     required this.categoryId,
     required this.payerParticipantId,
     required this.splitMethod,
+    required this.kind,
     required this.allocations,
     required this.createdAt,
     required this.updatedAt,
@@ -28,10 +30,13 @@ final class Expense {
   final String categoryId;
   final String payerParticipantId;
   final SplitMethod splitMethod;
+  final ExpenseKind kind;
   final String? note;
   final List<SplitAllocation> allocations;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  bool get isAdvance => kind == ExpenseKind.advance;
 }
 
 final class ExpenseCategory {

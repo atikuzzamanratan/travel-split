@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travelsplit/core/currency/currency_definition.dart';
+import 'package:travelsplit/core/currency/currency_mark_position.dart';
 import 'package:travelsplit/core/errors/app_failure.dart';
 import 'package:travelsplit/core/errors/result.dart';
 import 'package:travelsplit/features/settings/domain/app_locale_preference.dart';
@@ -12,6 +16,8 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const themeKey = 'settings.theme_mode';
   static const localeKey = 'settings.locale';
   static const currencyKey = 'settings.default_currency';
+  static const markPositionKey = 'settings.currency_mark_position';
+  static const customCurrenciesKey = 'settings.custom_currencies';
 
   /// Product-approved MVP default for new trips.
   static const defaultCurrencyCode = 'BDT';
@@ -26,6 +32,27 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
 
   String readDefaultCurrencyCodeSync() =>
       _prefs.getString(currencyKey) ?? defaultCurrencyCode;
+
+  CurrencyMarkPosition readCurrencyMarkPositionSync() =>
+      CurrencyMarkPositionX.fromStorage(_prefs.getString(markPositionKey));
+
+  List<CurrencyDefinition> readCustomCurrenciesSync() {
+    final raw = _prefs.getString(customCurrenciesKey);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return [
+        for (final item in decoded)
+          if (item is Map)
+            CurrencyDefinition.fromJson(
+              item.map((key, value) => MapEntry(key.toString(), value)),
+            ),
+      ].where((c) => c.code.isNotEmpty).toList(growable: false);
+    } on Object {
+      return const [];
+    }
+  }
 
   @override
   Future<Result<ThemeMode>> readThemeMode() async {
@@ -81,11 +108,64 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> writeDefaultCurrencyCode(String code) async {
     try {
-      await _prefs.setString(currencyKey, code);
+      await _prefs.setString(currencyKey, code.toUpperCase());
       return const Success(null);
     } on Object catch (error) {
       return Failure(
         StorageFailure('Could not save default currency.', cause: error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<CurrencyMarkPosition>> readCurrencyMarkPosition() async {
+    try {
+      return Success(readCurrencyMarkPositionSync());
+    } on Object catch (error) {
+      return Failure(
+        StorageFailure('Could not read currency mark position.', cause: error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> writeCurrencyMarkPosition(
+    CurrencyMarkPosition position,
+  ) async {
+    try {
+      await _prefs.setString(markPositionKey, position.storageValue);
+      return const Success(null);
+    } on Object catch (error) {
+      return Failure(
+        StorageFailure('Could not save currency mark position.', cause: error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<List<CurrencyDefinition>>> readCustomCurrencies() async {
+    try {
+      return Success(readCustomCurrenciesSync());
+    } on Object catch (error) {
+      return Failure(
+        StorageFailure('Could not read custom currencies.', cause: error),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> writeCustomCurrencies(
+    List<CurrencyDefinition> currencies,
+  ) async {
+    try {
+      final payload = jsonEncode([
+        for (final currency in currencies) currency.toJson(),
+      ]);
+      await _prefs.setString(customCurrenciesKey, payload);
+      return const Success(null);
+    } on Object catch (error) {
+      return Failure(
+        StorageFailure('Could not save custom currencies.', cause: error),
       );
     }
   }

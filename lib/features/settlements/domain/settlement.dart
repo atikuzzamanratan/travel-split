@@ -7,6 +7,7 @@ final class Settlement {
     required this.fromParticipantId,
     required this.toParticipantId,
     required this.amountMinor,
+    required this.currencyCode,
     required this.settlementDate,
     required this.createdAt,
     required this.updatedAt,
@@ -19,6 +20,7 @@ final class Settlement {
   final String fromParticipantId;
   final String toParticipantId;
   final int amountMinor;
+  final String currencyCode;
   final DateOnly settlementDate;
   final String? note;
   final String? paymentMethodLabel;

@@ -21,11 +21,13 @@ abstract final class AppRoutes {
     String? fromId,
     String? toId,
     int? amountMinor,
+    String? currencyCode,
   }) {
     final params = <String, String>{};
     if (fromId != null) params['fromId'] = fromId;
     if (toId != null) params['toId'] = toId;
     if (amountMinor != null) params['amountMinor'] = '$amountMinor';
+    if (currencyCode != null) params['currencyCode'] = currencyCode;
     if (params.isEmpty) {
       return '/trips/$tripId/settlements/new';
     }

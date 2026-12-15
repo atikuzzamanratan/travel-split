@@ -15,6 +15,7 @@ final class Trip {
     this.startDate,
     this.endDate,
     this.notes,
+    this.coverImagePath,
   });
 
   final String id;
@@ -25,7 +26,39 @@ final class Trip {
   final String currencyCode;
   final int currencyMinorUnit;
   final String? notes;
+  final String? coverImagePath;
   final TripStatus status;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  Trip copyWith({
+    String? name,
+    String? destination,
+    DateOnly? startDate,
+    DateOnly? endDate,
+    String? currencyCode,
+    int? currencyMinorUnit,
+    String? notes,
+    String? coverImagePath,
+    bool clearCoverImagePath = false,
+    TripStatus? status,
+    DateTime? updatedAt,
+  }) {
+    return Trip(
+      id: id,
+      name: name ?? this.name,
+      destination: destination ?? this.destination,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      currencyCode: currencyCode ?? this.currencyCode,
+      currencyMinorUnit: currencyMinorUnit ?? this.currencyMinorUnit,
+      notes: notes ?? this.notes,
+      coverImagePath: clearCoverImagePath
+          ? null
+          : (coverImagePath ?? this.coverImagePath),
+      status: status ?? this.status,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }

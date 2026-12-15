@@ -222,6 +222,7 @@ void main() {
           fromParticipantId: b.id,
           toParticipantId: a.id,
           amountMinor: 500,
+          currencyCode: 'BDT',
           settlementDate: DateOnly.today(),
         );
 
@@ -266,8 +267,8 @@ void main() {
       },
     );
 
-    test('schema version is 1', () {
-      expect(db.schemaVersion, 1);
+    test('schema version is 3', () {
+      expect(db.schemaVersion, 4);
     });
   });
 

@@ -13,129 +13,177 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appTitle => 'TravelSplit';
 
   @override
-  String get tagline => 'Trip-এর খরচ ভাগ করুন। সহজে settle করুন।';
+  String get tagline => 'ভ্রমণের খরচ ভাগ করুন। সহজে মিটিয়ে নিন।';
 
   @override
-  String get navTrips => 'Trips';
+  String get navTrips => 'ভ্রমণ';
 
   @override
-  String get navSettings => 'Settings';
+  String get navSettings => 'সেটিংস';
 
   @override
-  String get tripsTitle => 'Trips';
+  String get tripsTitle => 'ভ্রমণ';
 
   @override
-  String get tripsEmptyTitle => 'এখনো কোনো trip নেই';
+  String get tripsEmptyTitle => 'এখনো কোনো ভ্রমণ নেই';
 
   @override
   String get tripsEmptyBody =>
-      'একটা trip বানান আর shared expenses রাখুন — internet ছাড়াই চলবে।';
+      'একটা ভ্রমণ তৈরি করুন আর সবার খরচ রাখুন — ইন্টারনেট ছাড়াই চলবে।';
 
   @override
-  String get tripsCreateCta => 'নতুন trip';
+  String get tripsCreateCta => 'নতুন ভ্রমণ';
 
   @override
-  String get tripsArchivedTitle => 'Archived';
+  String get tripsArchivedTitle => 'আর্কাইভ';
 
   @override
-  String get tripsArchivedEmpty => 'এখনো কিছু archive করা হয়নি।';
+  String get tripsArchivedEmpty => 'এখনো কিছু আর্কাইভ করা হয়নি।';
 
   @override
-  String get tripCreateTitle => 'নতুন trip';
+  String get tripCreateTitle => 'নতুন ভ্রমণ';
 
   @override
-  String get tripEditTitle => 'Trip edit';
+  String get tripEditTitle => 'ভ্রমণ সম্পাদনা';
 
   @override
-  String get tripDetailTitle => 'Trip';
+  String get tripDetailTitle => 'ভ্রমণ';
 
   @override
-  String get tripNameLabel => 'Trip-এর নাম';
+  String get tripNameLabel => 'ভ্রমণের নাম';
 
   @override
   String get tripNameRequired => 'একটা নাম লিখুন।';
 
   @override
-  String get tripDestinationLabel => 'জায়গা (optional)';
+  String get tripDestinationLabel => 'জায়গা (ঐচ্ছিক)';
 
   @override
-  String get tripCurrencyLabel => 'Currency';
+  String get tripCurrencyLabel => 'মুদ্রা';
 
   @override
-  String get tripStartDateLabel => 'Start date';
+  String get tripStartDateLabel => 'শুরুর তারিখ';
 
   @override
-  String get tripEndDateLabel => 'End date';
+  String get tripEndDateLabel => 'শেষ তারিখ';
 
   @override
-  String get tripNotesLabel => 'Note (optional)';
+  String get tripEndDateHint => 'প্রয়োজনে পরে বাড়াতে বা কমাতে পারবেন।';
 
   @override
-  String get tripSaved => 'Trip save হয়েছে।';
+  String get tripCoverLabel => 'ভ্রমণের ছবি';
 
   @override
-  String get tripNotFound => 'এই trip পাওয়া যায়নি।';
+  String get tripCoverHint => 'এই ভ্রমণের জন্য ঐচ্ছিক কভার ছবি।';
 
   @override
-  String get tripArchiveAction => 'Archive';
+  String get tripCoverAdd => 'ছবি যোগ';
 
   @override
-  String get tripRestoreAction => 'Restore';
+  String get tripCoverRemove => 'ছবি সরান';
 
   @override
-  String get tripDeleteAction => 'Delete';
+  String get tripNotesLabel => 'নোট (ঐচ্ছিক)';
 
   @override
-  String get tripDeleteTitle => 'Trip delete করবেন?';
+  String get tripSaved => 'ভ্রমণ সংরক্ষিত হয়েছে।';
+
+  @override
+  String get tripNotFound => 'এই ভ্রমণ পাওয়া যায়নি।';
+
+  @override
+  String get tripArchiveAction => 'আর্কাইভ';
+
+  @override
+  String get tripRestoreAction => 'ফেরত আনুন';
+
+  @override
+  String get tripDeleteAction => 'মুছুন';
+
+  @override
+  String get tripDeleteTitle => 'এই ভ্রমণ মুছবেন?';
 
   @override
   String get tripDeleteBody =>
-      'এই phone থেকে trip, people, expenses আর settlements সব মুছে যাবে।';
+      'এই ফোন থেকে ভ্রমণ, সদস্য, খরচ আর মিটমাট সব মুছে যাবে।';
 
   @override
-  String get tripArchivedMessage => 'Trip archive হয়েছে।';
+  String get tripArchivedMessage => 'ভ্রমণ আর্কাইভ হয়েছে।';
 
   @override
-  String get tripRestoredMessage => 'Trip restore হয়েছে।';
+  String get tripRestoredMessage => 'ভ্রমণ ফেরত এসেছে।';
 
   @override
-  String get tripDeletedMessage => 'Trip delete হয়েছে।';
+  String get tripDeletedMessage => 'ভ্রমণ মুছে গেছে।';
 
   @override
-  String get tripStatusArchived => 'Archived';
+  String get tripStatusArchived => 'আর্কাইভ';
 
   @override
-  String get tripOverviewHint => 'আগে people যোগ করুন, তারপর expense add করুন।';
+  String get tripStatusActive => 'সক্রিয়';
 
   @override
-  String get tripTabOverview => 'Overview';
+  String get tripStatusChange => 'স্ট্যাটাস বদলান';
 
   @override
-  String get tripTabPeople => 'People';
+  String get tripCardPlaceLabel => 'স্থান';
 
   @override
-  String get tripTabExpenses => 'Expenses';
+  String get tripCardDatesLabel => 'তারিখ';
 
   @override
-  String get tripTabSettle => 'Settle';
+  String tripCardTotalDays(String count) {
+    return 'মোট দিন: $count';
+  }
 
   @override
-  String get overviewTotalExpenses => 'মোট expenses';
+  String get tripCardCurrencyLabel => 'মুদ্রা';
+
+  @override
+  String get tripsHomeSubtitle => 'আপনার ভ্রমণ ও ভাগাভাগি খরচ — অফলাইনে।';
+
+  @override
+  String get unsavedChangesTitle => 'পরিবর্তন বাতিল করবেন?';
+
+  @override
+  String get unsavedChangesBody =>
+      'অসংরক্ষিত তথ্য আছে। চলে গেলে সেগুলো হারিয়ে যাবে।';
+
+  @override
+  String get unsavedChangesDiscard => 'বাতিল করুন';
+
+  @override
+  String get tripOverviewHint => 'আগে সদস্য যোগ করুন, তারপর খরচ যোগ করুন।';
+
+  @override
+  String get tripTabOverview => 'সারাংশ';
+
+  @override
+  String get tripTabPeople => 'সদস্য';
+
+  @override
+  String get tripTabExpenses => 'খরচ';
+
+  @override
+  String get tripTabSettle => 'মিটমাট';
+
+  @override
+  String get overviewTotalExpenses => 'মোট খরচ';
 
   @override
   String overviewCounts(String expenseCount, String peopleCount) {
-    return '$expenseCount expenses · $peopleCount people';
+    return '$expenseCountটি খরচ · $peopleCount জন সদস্য';
   }
 
   @override
   String get overviewBalanceExplain =>
-      'Net = paid − share + sent − received. Plus মানে টাকা পাবে।';
+      'নেট = দিয়েছে − অংশ + পাঠিয়েছে − পেয়েছে। ধনাত্মক মানে টাকা পাবে।';
 
   @override
-  String get overviewBalancesTitle => 'Balances';
+  String get overviewBalancesTitle => 'ব্যালেন্স';
 
   @override
-  String get balanceSettled => 'Settle হয়ে গেছে';
+  String get balanceSettled => 'মিটে গেছে';
 
   @override
   String balanceShouldReceive(String amount) {
@@ -154,24 +202,24 @@ class AppLocalizationsBn extends AppLocalizations {
     String sent,
     String received,
   ) {
-    return 'Paid $paid · Share $share · Sent $sent · Received $received';
+    return 'দিয়েছে $paid · অংশ $share · পাঠিয়েছে $sent · পেয়েছে $received';
   }
 
   @override
   String get settleHint =>
-      'Suggestion শুধু track-এর জন্য। আসল টাকা app-এর বাইরে দেবেন।';
+      'পরামর্শ শুধু হিসাব রাখার জন্য। আসল টাকা অ্যাপের বাইরে দেবেন।';
 
   @override
-  String get settleSuggestionsTitle => 'Suggested payments';
+  String get settleSuggestionsTitle => 'প্রস্তাবিত পরিশোধ';
 
   @override
-  String get settleSuggestionsEmpty => 'সবাই settle। দারুণ!';
+  String get settleSuggestionsEmpty => 'সবাই মিটে গেছে। দারুণ!';
 
   @override
-  String get settleHistoryTitle => 'Recorded settlements';
+  String get settleHistoryTitle => 'পরিশোধের ইতিহাস';
 
   @override
-  String get settleHistoryEmpty => 'এখনো কোনো settlement record নেই।';
+  String get settleHistoryEmpty => 'এখনো কোনো পরিশোধ নেই।';
 
   @override
   String settleTransferLine(String from, String to, String amount) {
@@ -179,69 +227,73 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get settleRecordedLabel => 'App-এ recorded (offline)';
+  String settleTransferPair(String from, String to) {
+    return '$from → $to';
+  }
 
   @override
-  String get settleSuggestionLabel => 'Suggestion';
+  String get settleRecordedLabel => 'অ্যাপে লেখা (অফলাইন)';
 
   @override
-  String get settleMarkRecorded => 'Recorded mark';
+  String get settleSuggestionLabel => 'প্রস্তাবিত';
 
   @override
-  String get settleAddCta => 'Settlement record';
+  String get settleMarkRecorded => 'পরিশোধ লিখুন';
 
   @override
-  String get settleCreateTitle => 'Settlement record';
+  String get settleAddCta => 'পরিশোধ লিখুন';
 
   @override
-  String get settleEditTitle => 'Settlement edit';
+  String get settleCreateTitle => 'পরিশোধ লিখুন';
 
   @override
-  String get settleFromLabel => 'From (কে দিবে)';
+  String get settleEditTitle => 'পরিশোধ সম্পাদনা';
 
   @override
-  String get settleToLabel => 'To (কে পাবে)';
+  String get settleFromLabel => 'কে দিবে';
 
   @override
-  String get settleMethodLabel => 'কিভাবে দিয়েছে (optional)';
+  String get settleToLabel => 'কে পাবে';
 
   @override
-  String get settleSaved => 'Settlement save হয়েছে।';
+  String get settleMethodLabel => 'কিভাবে দিয়েছে (ঐচ্ছিক)';
 
   @override
-  String get settleNotFound => 'Settlement পাওয়া যায়নি।';
+  String get settleSaved => 'পরিশোধ সংরক্ষিত হয়েছে।';
 
   @override
-  String get settleNeedTwoPeople =>
-      'Settlement record করতে অন্তত দুইজন people লাগবে।';
+  String get settleNotFound => 'পরিশোধ পাওয়া যায়নি।';
 
   @override
-  String get settleDeleteTitle => 'Settlement delete করবেন?';
+  String get settleNeedTwoPeople => 'পরিশোধ লিখতে অন্তত দুইজন সদস্য লাগবে।';
 
   @override
-  String get settleDeleteBody => 'Delete করলে balance আপডেট হবে।';
+  String get settleDeleteTitle => 'এই পরিশোধ মুছবেন?';
 
   @override
-  String get settleDeletedMessage => 'Settlement delete হয়েছে।';
+  String get settleDeleteBody => 'মুছলে ব্যালেন্স আপডেট হবে।';
 
   @override
-  String get participantsTitle => 'People';
+  String get settleDeletedMessage => 'পরিশোধ মুছে গেছে।';
 
   @override
-  String get participantsSubtitle => 'যারা এই trip-এ খরচ ভাগ করবে।';
+  String get participantsTitle => 'সদস্য';
+
+  @override
+  String get participantsSubtitle => 'যারা এই ভ্রমণে খরচ ভাগ করবে।';
 
   @override
   String get participantsEmpty =>
-      'কেউ add করা হয়নি। App না থাকলেও নাম লিখে রাখতে পারেন।';
+      'কেউ যোগ করা হয়নি। অ্যাপ না থাকলেও নাম লিখে রাখতে পারেন।';
 
   @override
-  String get participantAddCta => 'Person add';
+  String get participantAddCta => 'সদস্য যোগ';
 
   @override
-  String get participantAddTitle => 'Person add করুন';
+  String get participantAddTitle => 'সদস্য যোগ করুন';
 
   @override
-  String get participantEditTitle => 'Person edit';
+  String get participantEditTitle => 'সদস্য সম্পাদনা';
 
   @override
   String get participantNameLabel => 'নাম';
@@ -250,88 +302,122 @@ class AppLocalizationsBn extends AppLocalizations {
   String get participantNameRequired => 'একটা নাম লিখুন।';
 
   @override
-  String get participantNoteLabel => 'Note (optional)';
+  String get participantNoteLabel => 'নোট (ঐচ্ছিক)';
 
   @override
-  String get participantSaved => 'Save হয়েছে।';
+  String get participantSaved => 'সংরক্ষিত হয়েছে।';
 
   @override
-  String get participantDeletedMessage => 'Remove করা হয়েছে।';
+  String get participantDeletedMessage => 'সরানো হয়েছে।';
 
   @override
-  String get participantDeleteTitle => 'এই person remove করবেন?';
+  String get participantDeleteTitle => 'এই সদস্য সরবেন?';
 
   @override
   String get participantDeleteBody =>
-      'Expense বা settlement থাকলে remove করা যাবে না।';
+      'খরচ বা মিটমাট থাকলে পুরোপুরি সরানো যাবে না। চাইলে ‘ছেড়ে গেছেন’ চিহ্নিত করতে পারেন।';
 
   @override
   String get participantDuplicateTitle => 'এই নাম আগেই আছে';
 
   @override
   String get participantDuplicateBody =>
-      'এই trip-এ অন্য কারো একই নাম আছে। তবু add করবেন?';
+      'এই ভ্রমণে অন্য কারো একই নাম আছে। তবু যোগ করবেন?';
 
   @override
-  String get participantsNeededTitle => 'আগে people লাগবে';
+  String get participantsNeededTitle => 'আগে সদস্য লাগবে';
 
   @override
-  String get participantsNeededBody =>
-      'Expense save করার আগে অন্তত একজন add করুন।';
+  String get participantsNeededBody => 'খরচ সংরক্ষণের আগে অন্তত একজন যোগ করুন।';
 
   @override
-  String get expensesTitle => 'Expenses';
+  String get participantLeaveAction => 'ছেড়ে গেছেন';
 
   @override
-  String get expensesEmpty => 'এখনো কোনো expense নেই। Add expense চাপুন।';
+  String get participantLeaveTitle => 'সদস্য ছেড়ে গেছেন?';
 
   @override
-  String get expenseAddCta => 'Add expense';
+  String get participantLeaveBody =>
+      'তারা শুধু চলে যাওয়ার তারিখ পর্যন্ত খরচে ভাগ পাবে। ভ্রমণ চলতে থাকবে।';
 
   @override
-  String get expenseCreateTitle => 'নতুন expense';
+  String get participantLeaveDateLabel => 'চলে যাওয়ার তারিখ';
 
   @override
-  String get expenseEditTitle => 'Expense edit';
+  String get participantLeftBadge => 'ছেড়ে গেছেন';
+
+  @override
+  String participantLeftUntil(String date) {
+    return '$date পর্যন্ত অংশ নিয়েছেন';
+  }
+
+  @override
+  String get participantRejoinAction => 'আবার যোগ';
+
+  @override
+  String get participantRejoinedMessage => 'সদস্য আবার সক্রিয়।';
+
+  @override
+  String get participantLeftMessage => 'সদস্য ছেড়ে যাওয়া হিসেবে চিহ্নিত।';
+
+  @override
+  String get expensesTitle => 'খরচ';
+
+  @override
+  String get expensesEmpty => 'এখনো কোনো খরচ নেই। ‘খরচ যোগ’ চাপুন।';
+
+  @override
+  String get expenseAddCta => 'খরচ যোগ';
+
+  @override
+  String get expenseCreateTitle => 'নতুন খরচ';
+
+  @override
+  String get expenseEditTitle => 'খরচ সম্পাদনা';
 
   @override
   String get expenseTitleLabel => 'কিসের জন্য?';
 
   @override
-  String get expenseTitleRequired => 'একটা ছোট title লিখুন।';
+  String get expenseTitleRequired => 'একটা ছোট শিরোনাম লিখুন।';
 
   @override
-  String get expenseAmountLabel => 'Amount';
+  String get expenseAmountLabel => 'পরিমাণ';
 
   @override
-  String get expenseAmountRequired => '০-এর বেশি amount লিখুন।';
+  String get expenseAmountRequired => '০-এর বেশি পরিমাণ লিখুন।';
 
   @override
-  String get expenseAmountInvalid => 'সঠিক amount লিখুন (যেমন: ১২০.৫০)।';
+  String get expenseAmountInvalid => 'সঠিক পরিমাণ লিখুন (যেমন: ১২০.৫০)।';
 
   @override
-  String get expenseDateLabel => 'Date';
+  String get expenseDateLabel => 'তারিখ';
 
   @override
-  String get expenseCategoryLabel => 'Category';
+  String get expenseCategoryLabel => 'খাত';
 
   @override
   String get expensePayerLabel => 'কে দিয়েছে?';
 
   @override
-  String get expenseNoteLabel => 'Note (optional)';
+  String expenseListPaidBy(String name) {
+    return 'দিয়েছেন: $name';
+  }
 
   @override
-  String get expenseSplitMethodLabel => 'কিভাবে split?';
+  String get expenseNoteLabel => 'নোট (ঐচ্ছিক)';
 
   @override
-  String get expenseSplitAmongLabel => 'যাদের মধ্যে split';
+  String get expenseSplitMethodLabel => 'কিভাবে ভাগ?';
 
   @override
-  String get expenseSelectPeople => 'অন্তত একজন select করুন।';
+  String get expenseSplitAmongLabel => 'যাদের মধ্যে ভাগ';
 
   @override
-  String get expenseAllocationPreview => 'প্রত্যেকের share';
+  String get expenseSelectPeople => 'অন্তত একজন বেছে নিন।';
+
+  @override
+  String get expenseAllocationPreview => 'প্রত্যেকের অংশ';
 
   @override
   String expenseAllocationTotal(String amount) {
@@ -340,160 +426,258 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String expenseAllocationRemaining(String amount) {
-    return 'বাকি assign করতে: $amount';
+    return 'বাকি বরাদ্দ: $amount';
   }
 
   @override
-  String get expenseAllocationBalanced => 'ঠিক আছে — total মিলেছে।';
+  String get expenseAllocationBalanced => 'ঠিক আছে — মোট মিলেছে।';
 
   @override
-  String get expenseSaved => 'Expense save হয়েছে।';
+  String get expenseSaved => 'খরচ সংরক্ষিত হয়েছে।';
 
   @override
-  String get expenseDeletedMessage => 'Expense delete হয়েছে।';
+  String get expenseDeletedMessage => 'খরচ মুছে গেছে।';
 
   @override
-  String get expenseDeleteTitle => 'Expense delete করবেন?';
+  String get expenseDeleteTitle => 'এই খরচ মুছবেন?';
 
   @override
-  String get expenseDeleteBody => 'Delete করলে balance আপডেট হবে।';
+  String get expenseDeleteBody => 'মুছলে ব্যালেন্স আপডেট হবে।';
 
   @override
-  String get expenseNotFound => 'Expense পাওয়া যায়নি।';
+  String get expenseNotFound => 'খরচ পাওয়া যায়নি।';
 
   @override
-  String get splitEqual => 'Equal';
+  String get expensePhotosLabel => 'ছবি (সর্বোচ্চ ২টি)';
 
   @override
-  String get splitExact => 'Exact amount';
+  String get expensePhotosHint => 'রসিদ বা খরচের ছবি যোগ করুন।';
 
   @override
-  String get splitPercentage => 'Percentage';
+  String get expensePhotoAdd => 'ছবি যোগ';
 
   @override
-  String get splitWeighted => 'Share / weight';
+  String get expensePhotoRemove => 'সরান';
 
   @override
-  String get splitExactHint => 'প্রত্যেকের amount লিখুন।';
+  String get expensePhotoLimit => 'সর্বোচ্চ ২টি ছবি যোগ করা যাবে।';
 
   @override
-  String get splitPercentageHint => 'সব percentage মিলিয়ে ১০০% হতে হবে।';
+  String get splitEqual => 'সমান';
 
   @override
-  String get splitWeightedHint => 'যেমন: ২ share আর ১ share।';
+  String get splitExact => 'নির্দিষ্ট পরিমাণ';
 
   @override
-  String get splitWeightLabel => 'Share';
+  String get splitPercentage => 'শতাংশ';
+
+  @override
+  String get splitWeighted => 'অংশ / ওজন';
+
+  @override
+  String get splitExactHint => 'প্রত্যেকের পরিমাণ লিখুন।';
+
+  @override
+  String get splitPercentageHint => 'সব শতাংশ মিলিয়ে ১০০% হতে হবে।';
+
+  @override
+  String get splitWeightedHint => 'যেমন: ২ অংশ আর ১ অংশ।';
+
+  @override
+  String get splitWeightLabel => 'অংশ';
 
   @override
   String get splitPercentLabel => '%';
 
   @override
-  String get category_accommodation => 'Stay';
+  String get category_accommodation => 'থাকা';
 
   @override
-  String get category_food_drinks => 'Food & drinks';
+  String get category_food_drinks => 'খাবার ও পানীয়';
 
   @override
-  String get category_transport => 'Transport';
+  String get category_transport => 'যাতায়াত';
 
   @override
-  String get category_fuel => 'Fuel';
+  String get category_fuel => 'জ্বালানি';
 
   @override
-  String get category_tickets_activities => 'Tickets & fun';
+  String get category_tickets_activities => 'টিকিট ও মজা';
 
   @override
-  String get category_shopping => 'Shopping';
+  String get category_shopping => 'কেনাকাটা';
 
   @override
-  String get category_groceries => 'Groceries';
+  String get category_groceries => 'বাজার';
 
   @override
-  String get category_other => 'Other';
+  String get category_other => 'অন্যান্য';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'সেটিংস';
 
   @override
   String get settingsAppearance => 'দেখতে কেমন';
 
   @override
-  String get settingsTheme => 'Theme';
+  String get settingsTheme => 'থিম';
 
   @override
-  String get settingsThemeSystem => 'System';
+  String get settingsThemeSystem => 'সিস্টেম';
 
   @override
-  String get settingsThemeLight => 'Light';
+  String get settingsThemeLight => 'লাইট';
 
   @override
-  String get settingsThemeDark => 'Dark';
+  String get settingsThemeDark => 'ডার্ক';
 
   @override
-  String get settingsLanguage => 'Language';
+  String get settingsLanguage => 'ভাষা';
 
   @override
-  String get settingsLanguageSystem => 'Phone-এর মতো';
+  String get settingsLanguageSystem => 'ফোনের মতো';
 
   @override
-  String get settingsLanguageEnglish => 'English';
+  String get settingsLanguageEnglish => 'ইংরেজি';
 
   @override
   String get settingsLanguageBangla => 'বাংলা';
 
   @override
-  String get settingsAbout => 'About';
+  String get settingsAbout => 'সম্পর্কে';
 
   @override
   String settingsVersion(String version) {
-    return 'Version $version';
+    return 'ভার্সন $version';
   }
 
   @override
-  String get settingsPrivacy => 'Privacy';
+  String get settingsPrivacy => 'গোপনীয়তা';
 
   @override
-  String get settingsDefaultCurrency => 'Default currency';
+  String get settingsDefaultCurrency => 'ডিফল্ট মুদ্রা';
 
   @override
   String get settingsDefaultCurrencyHint =>
-      'নতুন trip বানানোর সময় এটা use হবে।';
+      'নতুন ভ্রমণ বানানোর সময় এটা ব্যবহার হবে।';
 
   @override
-  String get aboutTitle => 'About';
+  String get settingsCurrencyMarkPosition => 'মুদ্রার চিহ্নের অবস্থান';
+
+  @override
+  String get settingsCurrencyMarkPositionHint =>
+      'পরিমাণের আগে বা পরে প্রতীক/কোড দেখাবে।';
+
+  @override
+  String get settingsCurrencyMarkPrefix => 'পরিমাণের আগে';
+
+  @override
+  String get settingsCurrencyMarkSuffix => 'পরিমাণের পরে';
+
+  @override
+  String get settingsAddCustomCurrency => 'নিজের মুদ্রা যোগ';
+
+  @override
+  String get settingsCustomCurrencyTitle => 'নিজের মুদ্রা';
+
+  @override
+  String get settingsCurrencyCodeLabel => 'মুদ্রার কোড';
+
+  @override
+  String get settingsCurrencyCodeHint => 'যেমন: CAD, THB, NPR';
+
+  @override
+  String get settingsCurrencyCodeRequired => 'একটা মুদ্রার কোড লিখুন।';
+
+  @override
+  String get settingsCurrencySymbolLabel => 'প্রতীক (ঐচ্ছিক)';
+
+  @override
+  String get settingsCurrencySymbolHint => 'খালি রাখলে কোডই দেখাবে।';
+
+  @override
+  String get settingsCurrencyDecimalsLabel => 'দশমিক স্থান';
+
+  @override
+  String get settingsCustomCurrencySaved => 'নিজের মুদ্রা সংরক্ষিত হয়েছে।';
+
+  @override
+  String get settingsCustomCurrenciesTitle => 'আপনার মুদ্রা';
+
+  @override
+  String get tripCurrenciesTitle => 'ভ্রমণের মুদ্রা';
+
+  @override
+  String get tripCurrenciesHint =>
+      'আন্তর্জাতিক ভ্রমণে প্রতিটি মুদ্রা আলাদা হিসাব হবে। রূপান্তর নেই।';
+
+  @override
+  String get tripCurrenciesAdd => 'মুদ্রা যোগ';
+
+  @override
+  String get tripCurrenciesEmpty => 'শুধু ডিফল্ট মুদ্রা আছে।';
+
+  @override
+  String get tripCurrencyInUse =>
+      'এই মুদ্রায় খরচ বা পরিশোধ আছে, তাই সরানো যাবে না।';
+
+  @override
+  String get tripCurrencyAdded => 'ভ্রমণে মুদ্রা যোগ হয়েছে।';
+
+  @override
+  String get tripCurrencyRemoved => 'মুদ্রা সরানো হয়েছে।';
+
+  @override
+  String get tripDefaultCurrencyLabel => 'নতুন এন্ট্রির ডিফল্ট';
+
+  @override
+  String get expenseKindLabel => 'ধরন';
+
+  @override
+  String get expenseKindStandard => 'খরচ';
+
+  @override
+  String get expenseKindAdvance => 'অগ্রিম / জমা';
+
+  @override
+  String get expenseKindAdvanceBadge => 'অগ্রিম';
+
+  @override
+  String get settleCurrencyFilter => 'মুদ্রা';
+
+  @override
+  String get aboutTitle => 'সম্পর্কে';
 
   @override
   String get aboutBody =>
-      'TravelSplit trip expenses এই phone-এ রাখে। Account লাগে না। এই version-এ cloud sync নেই। Share বা export আপনি চাইলেই হবে।';
+      'TravelSplit ভ্রমণের খরচ এই ফোনে রাখে। অ্যাকাউন্ট লাগে না। এই সংস্করণে ক্লাউড সিঙ্ক নেই। শেয়ার বা এক্সপোর্ট আপনি চাইলেই হবে।';
 
   @override
-  String get privacyTitle => 'Privacy';
+  String get privacyTitle => 'গোপনীয়তা';
 
   @override
   String get privacyBody =>
-      'Trip-এর নাম, people, expenses আর settlements এই app-এর private storage-এ থাকে।\n\nএই version-এ account বা TravelSplit server-এ trip data upload হয় না।\n\nSummary share বা CSV export করলে আপনিই app আর recipient বেছে নেন। Private note default-এ share/export-এ যায় না।\n\nএই build Trips screen-এ Google AdMob banner দেখাতে পারে (এখন Google sample test ads)। AdMob network আর advertising ID ব্যবহার করতে পারে — Google-এর policy অনুযায়ী। Billing আর analytics এখনো নেই। Ad load fail হলেও core trip features চলবে।';
+      'ভ্রমণের নাম, সদস্য, খরচ আর মিটমাট এই অ্যাপের ব্যক্তিগত স্টোরেজে থাকে।\n\nএই সংস্করণে অ্যাকাউন্ট বা TravelSplit সার্ভারে ভ্রমণের তথ্য আপলোড হয় না।\n\nসারাংশ শেয়ার বা CSV এক্সপোর্ট করলে আপনিই অ্যাপ আর প্রাপক বেছে নেন। ব্যক্তিগত নোট ডিফল্টে শেয়ার/এক্সপোর্টে যায় না।\n\nএই বিল্ড ভ্রমণ স্ক্রিনে Google AdMob ব্যানার দেখাতে পারে (এখন নমুনা টেস্ট বিজ্ঞাপন)। AdMob নেটওয়ার্ক ও বিজ্ঞাপন আইডি ব্যবহার করতে পারে। বিলিং ও অ্যানালিটিক্স এখনো নেই। বিজ্ঞাপন লোড না হলেও মূল ফিচার চলবে।';
 
   @override
-  String get exportSheetTitle => 'Share / export';
+  String get exportSheetTitle => 'শেয়ার / এক্সপোর্ট';
 
   @override
   String get exportSheetBody =>
-      'Readable summary share করুন, অথবা CSV export করুন। Note default-এ যায় না।';
+      'পড়ার মতো সারাংশ শেয়ার করুন, অথবা CSV এক্সপোর্ট করুন। নোট ডিফল্টে যায় না।';
 
   @override
-  String get exportShareTextAction => 'Text summary share';
+  String get exportShareTextAction => 'লেখা সারাংশ শেয়ার';
 
   @override
   String get exportShareTextSubtitle =>
-      'Balance আর suggested payment — message app-এর জন্য।';
+      'ব্যালেন্স ও প্রস্তাবিত পরিশোধ — মেসেজ অ্যাপের জন্য।';
 
   @override
-  String get exportShareCsvAction => 'CSV export';
+  String get exportShareCsvAction => 'CSV এক্সপোর্ট';
 
   @override
-  String get exportShareCsvSubtitle =>
-      'Expenses, allocations, balances আর settlements.';
+  String get exportShareCsvSubtitle => 'খরচ, বরাদ্দ, ব্যালেন্স আর মিটমাট।';
 
   @override
   String exportShareSubject(String tripName) {
@@ -501,44 +685,47 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get exportTextSummaryHeading => 'Trip summary';
+  String get exportTextSummaryHeading => 'ভ্রমণের সারাংশ';
 
   @override
   String get exportDisclaimer =>
-      'TravelSplit থেকে share করা। কে কাকে কত দেবে track করে — টাকা app-এর বাইরে দেবেন।';
+      'TravelSplit থেকে শেয়ার করা। কে কাকে কত দেবে ট্র্যাক করে — টাকা অ্যাপের বাইরে দেবেন।';
 
   @override
   String exportTimestamp(String timestamp) {
-    return 'Export (UTC): $timestamp';
+    return 'এক্সপোর্ট (UTC): $timestamp';
   }
 
   @override
-  String get exportSharedMessage => 'Share sheet খুলেছে।';
+  String get exportSharedMessage => 'শেয়ার শিট খুলেছে।';
 
   @override
-  String get exportCsvSharedMessage => 'CSV share করার জন্য ready।';
+  String get exportCsvSharedMessage => 'CSV শেয়ারের জন্য প্রস্তুত।';
 
   @override
-  String get commonOk => 'OK';
+  String get commonOk => 'ঠিক আছে';
 
   @override
-  String get commonCancel => 'Cancel';
+  String get commonCancel => 'বাতিল';
 
   @override
-  String get commonSave => 'Save';
+  String get commonSave => 'সংরক্ষণ';
 
   @override
   String get commonRetry => 'আবার চেষ্টা';
 
   @override
-  String get commonEdit => 'Edit';
+  String get commonEdit => 'সম্পাদনা';
 
   @override
-  String get commonDelete => 'Delete';
+  String get commonDelete => 'মুছুন';
 
   @override
-  String get commonContinue => 'Continue';
+  String get commonContinue => 'এগোন';
 
   @override
-  String get commonOptional => 'Optional';
+  String get commonOptional => 'ঐচ্ছিক';
+
+  @override
+  String get commonShare => 'শেয়ার';
 }

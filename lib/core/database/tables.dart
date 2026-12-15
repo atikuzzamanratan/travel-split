@@ -11,6 +11,9 @@ class Trips extends Table {
   IntColumn get currencyMinorUnit => integer()();
   TextColumn get notes => text().nullable()();
   TextColumn get status => text()();
+
+  /// Local filesystem path for the trip cover / profile image.
+  TextColumn get coverImagePath => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -26,6 +29,9 @@ class Participants extends Table {
   TextColumn get displayName => text()();
   TextColumn get colorKey => text().nullable()();
   TextColumn get note => text().nullable()();
+
+  /// ISO date (`YYYY-MM-DD`) when the member left; null = still active.
+  TextColumn get leftOn => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -57,6 +63,9 @@ class Expenses extends Table {
   TextColumn get categoryId => text().references(ExpenseCategories, #id)();
   TextColumn get payerParticipantId => text().references(Participants, #id)();
   TextColumn get splitMethod => text()();
+
+  /// `standard` or `advance` (deposit / prepaid group cost).
+  TextColumn get kind => text().withDefault(const Constant('standard'))();
   TextColumn get note => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
@@ -94,11 +103,38 @@ class Settlements extends Table {
   @ReferenceName('settlementsTo')
   TextColumn get toParticipantId => text().references(Participants, #id)();
   IntColumn get amountMinor => integer()();
+  TextColumn get currencyCode => text().withDefault(const Constant('BDT'))();
   TextColumn get settlementDate => text()();
   TextColumn get note => text().nullable()();
   TextColumn get paymentMethodLabel => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('TripCurrencyRow')
+class TripCurrencies extends Table {
+  TextColumn get tripId =>
+      text().references(Trips, #id, onDelete: KeyAction.cascade)();
+  TextColumn get currencyCode => text()();
+  TextColumn get symbol => text().nullable()();
+  IntColumn get currencyMinorUnit => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {tripId, currencyCode};
+}
+
+@DataClassName('ExpensePhotoRow')
+class ExpensePhotos extends Table {
+  TextColumn get id => text()();
+  TextColumn get expenseId =>
+      text().references(Expenses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get localPath => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

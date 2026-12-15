@@ -99,6 +99,17 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _coverImagePathMeta = const VerificationMeta(
+    'coverImagePath',
+  );
+  @override
+  late final GeneratedColumn<String> coverImagePath = GeneratedColumn<String>(
+    'cover_image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -132,6 +143,7 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     currencyMinorUnit,
     notes,
     status,
+    coverImagePath,
     createdAt,
     updatedAt,
   ];
@@ -217,6 +229,15 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
+    if (data.containsKey('cover_image_path')) {
+      context.handle(
+        _coverImagePathMeta,
+        coverImagePath.isAcceptableOrUnknown(
+          data['cover_image_path']!,
+          _coverImagePathMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -278,6 +299,10 @@ class $TripsTable extends Trips with TableInfo<$TripsTable, TripRow> {
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      coverImagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cover_image_path'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -305,6 +330,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   final int currencyMinorUnit;
   final String? notes;
   final String status;
+
+  /// Local filesystem path for the trip cover / profile image.
+  final String? coverImagePath;
   final DateTime createdAt;
   final DateTime updatedAt;
   const TripRow({
@@ -317,6 +345,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     required this.currencyMinorUnit,
     this.notes,
     required this.status,
+    this.coverImagePath,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -340,6 +369,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       map['notes'] = Variable<String>(notes);
     }
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || coverImagePath != null) {
+      map['cover_image_path'] = Variable<String>(coverImagePath);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -364,6 +396,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ? const Value.absent()
           : Value(notes),
       status: Value(status),
+      coverImagePath: coverImagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverImagePath),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -384,6 +419,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       currencyMinorUnit: serializer.fromJson<int>(json['currencyMinorUnit']),
       notes: serializer.fromJson<String?>(json['notes']),
       status: serializer.fromJson<String>(json['status']),
+      coverImagePath: serializer.fromJson<String?>(json['coverImagePath']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -401,6 +437,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       'currencyMinorUnit': serializer.toJson<int>(currencyMinorUnit),
       'notes': serializer.toJson<String?>(notes),
       'status': serializer.toJson<String>(status),
+      'coverImagePath': serializer.toJson<String?>(coverImagePath),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -416,6 +453,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     int? currencyMinorUnit,
     Value<String?> notes = const Value.absent(),
     String? status,
+    Value<String?> coverImagePath = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => TripRow(
@@ -428,6 +466,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     currencyMinorUnit: currencyMinorUnit ?? this.currencyMinorUnit,
     notes: notes.present ? notes.value : this.notes,
     status: status ?? this.status,
+    coverImagePath: coverImagePath.present
+        ? coverImagePath.value
+        : this.coverImagePath,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -448,6 +489,9 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           : this.currencyMinorUnit,
       notes: data.notes.present ? data.notes.value : this.notes,
       status: data.status.present ? data.status.value : this.status,
+      coverImagePath: data.coverImagePath.present
+          ? data.coverImagePath.value
+          : this.coverImagePath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -465,6 +509,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ..write('currencyMinorUnit: $currencyMinorUnit, ')
           ..write('notes: $notes, ')
           ..write('status: $status, ')
+          ..write('coverImagePath: $coverImagePath, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -482,6 +527,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     currencyMinorUnit,
     notes,
     status,
+    coverImagePath,
     createdAt,
     updatedAt,
   );
@@ -498,6 +544,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           other.currencyMinorUnit == this.currencyMinorUnit &&
           other.notes == this.notes &&
           other.status == this.status &&
+          other.coverImagePath == this.coverImagePath &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -512,6 +559,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
   final Value<int> currencyMinorUnit;
   final Value<String?> notes;
   final Value<String> status;
+  final Value<String?> coverImagePath;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -525,6 +573,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     this.currencyMinorUnit = const Value.absent(),
     this.notes = const Value.absent(),
     this.status = const Value.absent(),
+    this.coverImagePath = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -539,6 +588,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     required int currencyMinorUnit,
     this.notes = const Value.absent(),
     required String status,
+    this.coverImagePath = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -559,6 +609,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Expression<int>? currencyMinorUnit,
     Expression<String>? notes,
     Expression<String>? status,
+    Expression<String>? coverImagePath,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -573,6 +624,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       if (currencyMinorUnit != null) 'currency_minor_unit': currencyMinorUnit,
       if (notes != null) 'notes': notes,
       if (status != null) 'status': status,
+      if (coverImagePath != null) 'cover_image_path': coverImagePath,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -589,6 +641,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     Value<int>? currencyMinorUnit,
     Value<String?>? notes,
     Value<String>? status,
+    Value<String?>? coverImagePath,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -603,6 +656,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
       currencyMinorUnit: currencyMinorUnit ?? this.currencyMinorUnit,
       notes: notes ?? this.notes,
       status: status ?? this.status,
+      coverImagePath: coverImagePath ?? this.coverImagePath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -639,6 +693,9 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (coverImagePath.present) {
+      map['cover_image_path'] = Variable<String>(coverImagePath.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -663,6 +720,7 @@ class TripsCompanion extends UpdateCompanion<TripRow> {
           ..write('currencyMinorUnit: $currencyMinorUnit, ')
           ..write('notes: $notes, ')
           ..write('status: $status, ')
+          ..write('coverImagePath: $coverImagePath, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -729,6 +787,15 @@ class $ParticipantsTable extends Participants
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _leftOnMeta = const VerificationMeta('leftOn');
+  @override
+  late final GeneratedColumn<String> leftOn = GeneratedColumn<String>(
+    'left_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -758,6 +825,7 @@ class $ParticipantsTable extends Participants
     displayName,
     colorKey,
     note,
+    leftOn,
     createdAt,
     updatedAt,
   ];
@@ -809,6 +877,12 @@ class $ParticipantsTable extends Participants
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('left_on')) {
+      context.handle(
+        _leftOnMeta,
+        leftOn.isAcceptableOrUnknown(data['left_on']!, _leftOnMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -854,6 +928,10 @@ class $ParticipantsTable extends Participants
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      leftOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}left_on'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -877,6 +955,9 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
   final String displayName;
   final String? colorKey;
   final String? note;
+
+  /// ISO date (`YYYY-MM-DD`) when the member left; null = still active.
+  final String? leftOn;
   final DateTime createdAt;
   final DateTime updatedAt;
   const ParticipantRow({
@@ -885,6 +966,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
     required this.displayName,
     this.colorKey,
     this.note,
+    this.leftOn,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -900,6 +982,9 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || leftOn != null) {
+      map['left_on'] = Variable<String>(leftOn);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -914,6 +999,9 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
           ? const Value.absent()
           : Value(colorKey),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      leftOn: leftOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftOn),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -930,6 +1018,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
       displayName: serializer.fromJson<String>(json['displayName']),
       colorKey: serializer.fromJson<String?>(json['colorKey']),
       note: serializer.fromJson<String?>(json['note']),
+      leftOn: serializer.fromJson<String?>(json['leftOn']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -943,6 +1032,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
       'displayName': serializer.toJson<String>(displayName),
       'colorKey': serializer.toJson<String?>(colorKey),
       'note': serializer.toJson<String?>(note),
+      'leftOn': serializer.toJson<String?>(leftOn),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -954,6 +1044,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
     String? displayName,
     Value<String?> colorKey = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<String?> leftOn = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => ParticipantRow(
@@ -962,6 +1053,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
     displayName: displayName ?? this.displayName,
     colorKey: colorKey.present ? colorKey.value : this.colorKey,
     note: note.present ? note.value : this.note,
+    leftOn: leftOn.present ? leftOn.value : this.leftOn,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -974,6 +1066,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
           : this.displayName,
       colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
       note: data.note.present ? data.note.value : this.note,
+      leftOn: data.leftOn.present ? data.leftOn.value : this.leftOn,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -987,6 +1080,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
           ..write('displayName: $displayName, ')
           ..write('colorKey: $colorKey, ')
           ..write('note: $note, ')
+          ..write('leftOn: $leftOn, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1000,6 +1094,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
     displayName,
     colorKey,
     note,
+    leftOn,
     createdAt,
     updatedAt,
   );
@@ -1012,6 +1107,7 @@ class ParticipantRow extends DataClass implements Insertable<ParticipantRow> {
           other.displayName == this.displayName &&
           other.colorKey == this.colorKey &&
           other.note == this.note &&
+          other.leftOn == this.leftOn &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -1022,6 +1118,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
   final Value<String> displayName;
   final Value<String?> colorKey;
   final Value<String?> note;
+  final Value<String?> leftOn;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -1031,6 +1128,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
     this.displayName = const Value.absent(),
     this.colorKey = const Value.absent(),
     this.note = const Value.absent(),
+    this.leftOn = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1041,6 +1139,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
     required String displayName,
     this.colorKey = const Value.absent(),
     this.note = const Value.absent(),
+    this.leftOn = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -1055,6 +1154,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
     Expression<String>? displayName,
     Expression<String>? colorKey,
     Expression<String>? note,
+    Expression<String>? leftOn,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -1065,6 +1165,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
       if (displayName != null) 'display_name': displayName,
       if (colorKey != null) 'color_key': colorKey,
       if (note != null) 'note': note,
+      if (leftOn != null) 'left_on': leftOn,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1077,6 +1178,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
     Value<String>? displayName,
     Value<String?>? colorKey,
     Value<String?>? note,
+    Value<String?>? leftOn,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -1087,6 +1189,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
       displayName: displayName ?? this.displayName,
       colorKey: colorKey ?? this.colorKey,
       note: note ?? this.note,
+      leftOn: leftOn ?? this.leftOn,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1111,6 +1214,9 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (leftOn.present) {
+      map['left_on'] = Variable<String>(leftOn.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1131,6 +1237,7 @@ class ParticipantsCompanion extends UpdateCompanion<ParticipantRow> {
           ..write('displayName: $displayName, ')
           ..write('colorKey: $colorKey, ')
           ..write('note: $note, ')
+          ..write('leftOn: $leftOn, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -1611,6 +1718,16 @@ class $ExpensesTable extends Expenses
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('standard'),
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -1653,6 +1770,7 @@ class $ExpensesTable extends Expenses
     categoryId,
     payerParticipantId,
     splitMethod,
+    kind,
     note,
     createdAt,
     updatedAt,
@@ -1753,6 +1871,12 @@ class $ExpensesTable extends Expenses
     } else if (isInserting) {
       context.missing(_splitMethodMeta);
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -1820,6 +1944,10 @@ class $ExpensesTable extends Expenses
         DriftSqlType.string,
         data['${effectivePrefix}split_method'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -1851,6 +1979,9 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
   final String categoryId;
   final String payerParticipantId;
   final String splitMethod;
+
+  /// `standard` or `advance` (deposit / prepaid group cost).
+  final String kind;
   final String? note;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1864,6 +1995,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     required this.categoryId,
     required this.payerParticipantId,
     required this.splitMethod,
+    required this.kind,
     this.note,
     required this.createdAt,
     required this.updatedAt,
@@ -1880,6 +2012,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     map['category_id'] = Variable<String>(categoryId);
     map['payer_participant_id'] = Variable<String>(payerParticipantId);
     map['split_method'] = Variable<String>(splitMethod);
+    map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -1899,6 +2032,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       categoryId: Value(categoryId),
       payerParticipantId: Value(payerParticipantId),
       splitMethod: Value(splitMethod),
+      kind: Value(kind),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1922,6 +2056,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
         json['payerParticipantId'],
       ),
       splitMethod: serializer.fromJson<String>(json['splitMethod']),
+      kind: serializer.fromJson<String>(json['kind']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1940,6 +2075,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       'categoryId': serializer.toJson<String>(categoryId),
       'payerParticipantId': serializer.toJson<String>(payerParticipantId),
       'splitMethod': serializer.toJson<String>(splitMethod),
+      'kind': serializer.toJson<String>(kind),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1956,6 +2092,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     String? categoryId,
     String? payerParticipantId,
     String? splitMethod,
+    String? kind,
     Value<String?> note = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -1969,6 +2106,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     categoryId: categoryId ?? this.categoryId,
     payerParticipantId: payerParticipantId ?? this.payerParticipantId,
     splitMethod: splitMethod ?? this.splitMethod,
+    kind: kind ?? this.kind,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1996,6 +2134,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       splitMethod: data.splitMethod.present
           ? data.splitMethod.value
           : this.splitMethod,
+      kind: data.kind.present ? data.kind.value : this.kind,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -2014,6 +2153,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
           ..write('categoryId: $categoryId, ')
           ..write('payerParticipantId: $payerParticipantId, ')
           ..write('splitMethod: $splitMethod, ')
+          ..write('kind: $kind, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -2032,6 +2172,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     categoryId,
     payerParticipantId,
     splitMethod,
+    kind,
     note,
     createdAt,
     updatedAt,
@@ -2049,6 +2190,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
           other.categoryId == this.categoryId &&
           other.payerParticipantId == this.payerParticipantId &&
           other.splitMethod == this.splitMethod &&
+          other.kind == this.kind &&
           other.note == this.note &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -2064,6 +2206,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
   final Value<String> categoryId;
   final Value<String> payerParticipantId;
   final Value<String> splitMethod;
+  final Value<String> kind;
   final Value<String?> note;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -2078,6 +2221,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     this.categoryId = const Value.absent(),
     this.payerParticipantId = const Value.absent(),
     this.splitMethod = const Value.absent(),
+    this.kind = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2093,6 +2237,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     required String categoryId,
     required String payerParticipantId,
     required String splitMethod,
+    this.kind = const Value.absent(),
     this.note = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -2118,6 +2263,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     Expression<String>? categoryId,
     Expression<String>? payerParticipantId,
     Expression<String>? splitMethod,
+    Expression<String>? kind,
     Expression<String>? note,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -2134,6 +2280,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
       if (payerParticipantId != null)
         'payer_participant_id': payerParticipantId,
       if (splitMethod != null) 'split_method': splitMethod,
+      if (kind != null) 'kind': kind,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2151,6 +2298,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     Value<String>? categoryId,
     Value<String>? payerParticipantId,
     Value<String>? splitMethod,
+    Value<String>? kind,
     Value<String?>? note,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -2166,6 +2314,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
       categoryId: categoryId ?? this.categoryId,
       payerParticipantId: payerParticipantId ?? this.payerParticipantId,
       splitMethod: splitMethod ?? this.splitMethod,
+      kind: kind ?? this.kind,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2203,6 +2352,9 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     if (splitMethod.present) {
       map['split_method'] = Variable<String>(splitMethod.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -2230,6 +2382,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
           ..write('categoryId: $categoryId, ')
           ..write('payerParticipantId: $payerParticipantId, ')
           ..write('splitMethod: $splitMethod, ')
+          ..write('kind: $kind, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -2681,6 +2834,370 @@ class ExpenseAllocationsCompanion
   }
 }
 
+class $ExpensePhotosTable extends ExpensePhotos
+    with TableInfo<$ExpensePhotosTable, ExpensePhotoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExpensePhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expenseIdMeta = const VerificationMeta(
+    'expenseId',
+  );
+  @override
+  late final GeneratedColumn<String> expenseId = GeneratedColumn<String>(
+    'expense_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES expenses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _localPathMeta = const VerificationMeta(
+    'localPath',
+  );
+  @override
+  late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
+    'local_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    expenseId,
+    localPath,
+    sortOrder,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expense_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpensePhotoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('expense_id')) {
+      context.handle(
+        _expenseIdMeta,
+        expenseId.isAcceptableOrUnknown(data['expense_id']!, _expenseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expenseIdMeta);
+    }
+    if (data.containsKey('local_path')) {
+      context.handle(
+        _localPathMeta,
+        localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localPathMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExpensePhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpensePhotoRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      expenseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expense_id'],
+      )!,
+      localPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_path'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ExpensePhotosTable createAlias(String alias) {
+    return $ExpensePhotosTable(attachedDatabase, alias);
+  }
+}
+
+class ExpensePhotoRow extends DataClass implements Insertable<ExpensePhotoRow> {
+  final String id;
+  final String expenseId;
+  final String localPath;
+  final int sortOrder;
+  final DateTime createdAt;
+  const ExpensePhotoRow({
+    required this.id,
+    required this.expenseId,
+    required this.localPath,
+    required this.sortOrder,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['expense_id'] = Variable<String>(expenseId);
+    map['local_path'] = Variable<String>(localPath);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ExpensePhotosCompanion toCompanion(bool nullToAbsent) {
+    return ExpensePhotosCompanion(
+      id: Value(id),
+      expenseId: Value(expenseId),
+      localPath: Value(localPath),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ExpensePhotoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpensePhotoRow(
+      id: serializer.fromJson<String>(json['id']),
+      expenseId: serializer.fromJson<String>(json['expenseId']),
+      localPath: serializer.fromJson<String>(json['localPath']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'expenseId': serializer.toJson<String>(expenseId),
+      'localPath': serializer.toJson<String>(localPath),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ExpensePhotoRow copyWith({
+    String? id,
+    String? expenseId,
+    String? localPath,
+    int? sortOrder,
+    DateTime? createdAt,
+  }) => ExpensePhotoRow(
+    id: id ?? this.id,
+    expenseId: expenseId ?? this.expenseId,
+    localPath: localPath ?? this.localPath,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ExpensePhotoRow copyWithCompanion(ExpensePhotosCompanion data) {
+    return ExpensePhotoRow(
+      id: data.id.present ? data.id.value : this.id,
+      expenseId: data.expenseId.present ? data.expenseId.value : this.expenseId,
+      localPath: data.localPath.present ? data.localPath.value : this.localPath,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpensePhotoRow(')
+          ..write('id: $id, ')
+          ..write('expenseId: $expenseId, ')
+          ..write('localPath: $localPath, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, expenseId, localPath, sortOrder, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpensePhotoRow &&
+          other.id == this.id &&
+          other.expenseId == this.expenseId &&
+          other.localPath == this.localPath &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt);
+}
+
+class ExpensePhotosCompanion extends UpdateCompanion<ExpensePhotoRow> {
+  final Value<String> id;
+  final Value<String> expenseId;
+  final Value<String> localPath;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const ExpensePhotosCompanion({
+    this.id = const Value.absent(),
+    this.expenseId = const Value.absent(),
+    this.localPath = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExpensePhotosCompanion.insert({
+    required String id,
+    required String expenseId,
+    required String localPath,
+    this.sortOrder = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       expenseId = Value(expenseId),
+       localPath = Value(localPath),
+       createdAt = Value(createdAt);
+  static Insertable<ExpensePhotoRow> custom({
+    Expression<String>? id,
+    Expression<String>? expenseId,
+    Expression<String>? localPath,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (expenseId != null) 'expense_id': expenseId,
+      if (localPath != null) 'local_path': localPath,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExpensePhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? expenseId,
+    Value<String>? localPath,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ExpensePhotosCompanion(
+      id: id ?? this.id,
+      expenseId: expenseId ?? this.expenseId,
+      localPath: localPath ?? this.localPath,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (expenseId.present) {
+      map['expense_id'] = Variable<String>(expenseId.value);
+    }
+    if (localPath.present) {
+      map['local_path'] = Variable<String>(localPath.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpensePhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('expenseId: $expenseId, ')
+          ..write('localPath: $localPath, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettlementsTable extends Settlements
     with TableInfo<$SettlementsTable, SettlementRow> {
   @override
@@ -2748,6 +3265,18 @@ class $SettlementsTable extends Settlements
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('BDT'),
+  );
   static const VerificationMeta _settlementDateMeta = const VerificationMeta(
     'settlementDate',
   );
@@ -2808,6 +3337,7 @@ class $SettlementsTable extends Settlements
     fromParticipantId,
     toParticipantId,
     amountMinor,
+    currencyCode,
     settlementDate,
     note,
     paymentMethodLabel,
@@ -2871,6 +3401,15 @@ class $SettlementsTable extends Settlements
       );
     } else if (isInserting) {
       context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
     }
     if (data.containsKey('settlement_date')) {
       context.handle(
@@ -2943,6 +3482,10 @@ class $SettlementsTable extends Settlements
         DriftSqlType.int,
         data['${effectivePrefix}amount_minor'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       settlementDate: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}settlement_date'],
@@ -2978,6 +3521,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
   final String fromParticipantId;
   final String toParticipantId;
   final int amountMinor;
+  final String currencyCode;
   final String settlementDate;
   final String? note;
   final String? paymentMethodLabel;
@@ -2989,6 +3533,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
     required this.fromParticipantId,
     required this.toParticipantId,
     required this.amountMinor,
+    required this.currencyCode,
     required this.settlementDate,
     this.note,
     this.paymentMethodLabel,
@@ -3003,6 +3548,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
     map['from_participant_id'] = Variable<String>(fromParticipantId);
     map['to_participant_id'] = Variable<String>(toParticipantId);
     map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['settlement_date'] = Variable<String>(settlementDate);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -3022,6 +3568,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
       fromParticipantId: Value(fromParticipantId),
       toParticipantId: Value(toParticipantId),
       amountMinor: Value(amountMinor),
+      currencyCode: Value(currencyCode),
       settlementDate: Value(settlementDate),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       paymentMethodLabel: paymentMethodLabel == null && nullToAbsent
@@ -3043,6 +3590,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
       fromParticipantId: serializer.fromJson<String>(json['fromParticipantId']),
       toParticipantId: serializer.fromJson<String>(json['toParticipantId']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       settlementDate: serializer.fromJson<String>(json['settlementDate']),
       note: serializer.fromJson<String?>(json['note']),
       paymentMethodLabel: serializer.fromJson<String?>(
@@ -3061,6 +3609,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
       'fromParticipantId': serializer.toJson<String>(fromParticipantId),
       'toParticipantId': serializer.toJson<String>(toParticipantId),
       'amountMinor': serializer.toJson<int>(amountMinor),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'settlementDate': serializer.toJson<String>(settlementDate),
       'note': serializer.toJson<String?>(note),
       'paymentMethodLabel': serializer.toJson<String?>(paymentMethodLabel),
@@ -3075,6 +3624,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
     String? fromParticipantId,
     String? toParticipantId,
     int? amountMinor,
+    String? currencyCode,
     String? settlementDate,
     Value<String?> note = const Value.absent(),
     Value<String?> paymentMethodLabel = const Value.absent(),
@@ -3086,6 +3636,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
     fromParticipantId: fromParticipantId ?? this.fromParticipantId,
     toParticipantId: toParticipantId ?? this.toParticipantId,
     amountMinor: amountMinor ?? this.amountMinor,
+    currencyCode: currencyCode ?? this.currencyCode,
     settlementDate: settlementDate ?? this.settlementDate,
     note: note.present ? note.value : this.note,
     paymentMethodLabel: paymentMethodLabel.present
@@ -3107,6 +3658,9 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
       amountMinor: data.amountMinor.present
           ? data.amountMinor.value
           : this.amountMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
       settlementDate: data.settlementDate.present
           ? data.settlementDate.value
           : this.settlementDate,
@@ -3127,6 +3681,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
           ..write('fromParticipantId: $fromParticipantId, ')
           ..write('toParticipantId: $toParticipantId, ')
           ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('settlementDate: $settlementDate, ')
           ..write('note: $note, ')
           ..write('paymentMethodLabel: $paymentMethodLabel, ')
@@ -3143,6 +3698,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
     fromParticipantId,
     toParticipantId,
     amountMinor,
+    currencyCode,
     settlementDate,
     note,
     paymentMethodLabel,
@@ -3158,6 +3714,7 @@ class SettlementRow extends DataClass implements Insertable<SettlementRow> {
           other.fromParticipantId == this.fromParticipantId &&
           other.toParticipantId == this.toParticipantId &&
           other.amountMinor == this.amountMinor &&
+          other.currencyCode == this.currencyCode &&
           other.settlementDate == this.settlementDate &&
           other.note == this.note &&
           other.paymentMethodLabel == this.paymentMethodLabel &&
@@ -3171,6 +3728,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
   final Value<String> fromParticipantId;
   final Value<String> toParticipantId;
   final Value<int> amountMinor;
+  final Value<String> currencyCode;
   final Value<String> settlementDate;
   final Value<String?> note;
   final Value<String?> paymentMethodLabel;
@@ -3183,6 +3741,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
     this.fromParticipantId = const Value.absent(),
     this.toParticipantId = const Value.absent(),
     this.amountMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.settlementDate = const Value.absent(),
     this.note = const Value.absent(),
     this.paymentMethodLabel = const Value.absent(),
@@ -3196,6 +3755,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
     required String fromParticipantId,
     required String toParticipantId,
     required int amountMinor,
+    this.currencyCode = const Value.absent(),
     required String settlementDate,
     this.note = const Value.absent(),
     this.paymentMethodLabel = const Value.absent(),
@@ -3216,6 +3776,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
     Expression<String>? fromParticipantId,
     Expression<String>? toParticipantId,
     Expression<int>? amountMinor,
+    Expression<String>? currencyCode,
     Expression<String>? settlementDate,
     Expression<String>? note,
     Expression<String>? paymentMethodLabel,
@@ -3229,6 +3790,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
       if (fromParticipantId != null) 'from_participant_id': fromParticipantId,
       if (toParticipantId != null) 'to_participant_id': toParticipantId,
       if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (settlementDate != null) 'settlement_date': settlementDate,
       if (note != null) 'note': note,
       if (paymentMethodLabel != null)
@@ -3245,6 +3807,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
     Value<String>? fromParticipantId,
     Value<String>? toParticipantId,
     Value<int>? amountMinor,
+    Value<String>? currencyCode,
     Value<String>? settlementDate,
     Value<String?>? note,
     Value<String?>? paymentMethodLabel,
@@ -3258,6 +3821,7 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
       fromParticipantId: fromParticipantId ?? this.fromParticipantId,
       toParticipantId: toParticipantId ?? this.toParticipantId,
       amountMinor: amountMinor ?? this.amountMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
       settlementDate: settlementDate ?? this.settlementDate,
       note: note ?? this.note,
       paymentMethodLabel: paymentMethodLabel ?? this.paymentMethodLabel,
@@ -3284,6 +3848,9 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
     }
     if (amountMinor.present) {
       map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (settlementDate.present) {
       map['settlement_date'] = Variable<String>(settlementDate.value);
@@ -3314,11 +3881,390 @@ class SettlementsCompanion extends UpdateCompanion<SettlementRow> {
           ..write('fromParticipantId: $fromParticipantId, ')
           ..write('toParticipantId: $toParticipantId, ')
           ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('settlementDate: $settlementDate, ')
           ..write('note: $note, ')
           ..write('paymentMethodLabel: $paymentMethodLabel, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TripCurrenciesTable extends TripCurrencies
+    with TableInfo<$TripCurrenciesTable, TripCurrencyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TripCurrenciesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
+  @override
+  late final GeneratedColumn<String> tripId = GeneratedColumn<String>(
+    'trip_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES trips (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _symbolMeta = const VerificationMeta('symbol');
+  @override
+  late final GeneratedColumn<String> symbol = GeneratedColumn<String>(
+    'symbol',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyMinorUnitMeta = const VerificationMeta(
+    'currencyMinorUnit',
+  );
+  @override
+  late final GeneratedColumn<int> currencyMinorUnit = GeneratedColumn<int>(
+    'currency_minor_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    tripId,
+    currencyCode,
+    symbol,
+    currencyMinorUnit,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'trip_currencies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TripCurrencyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('trip_id')) {
+      context.handle(
+        _tripIdMeta,
+        tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tripIdMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    if (data.containsKey('symbol')) {
+      context.handle(
+        _symbolMeta,
+        symbol.isAcceptableOrUnknown(data['symbol']!, _symbolMeta),
+      );
+    }
+    if (data.containsKey('currency_minor_unit')) {
+      context.handle(
+        _currencyMinorUnitMeta,
+        currencyMinorUnit.isAcceptableOrUnknown(
+          data['currency_minor_unit']!,
+          _currencyMinorUnitMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMinorUnitMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tripId, currencyCode};
+  @override
+  TripCurrencyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TripCurrencyRow(
+      tripId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trip_id'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+      symbol: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symbol'],
+      ),
+      currencyMinorUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}currency_minor_unit'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TripCurrenciesTable createAlias(String alias) {
+    return $TripCurrenciesTable(attachedDatabase, alias);
+  }
+}
+
+class TripCurrencyRow extends DataClass implements Insertable<TripCurrencyRow> {
+  final String tripId;
+  final String currencyCode;
+  final String? symbol;
+  final int currencyMinorUnit;
+  final DateTime createdAt;
+  const TripCurrencyRow({
+    required this.tripId,
+    required this.currencyCode,
+    this.symbol,
+    required this.currencyMinorUnit,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['trip_id'] = Variable<String>(tripId);
+    map['currency_code'] = Variable<String>(currencyCode);
+    if (!nullToAbsent || symbol != null) {
+      map['symbol'] = Variable<String>(symbol);
+    }
+    map['currency_minor_unit'] = Variable<int>(currencyMinorUnit);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  TripCurrenciesCompanion toCompanion(bool nullToAbsent) {
+    return TripCurrenciesCompanion(
+      tripId: Value(tripId),
+      currencyCode: Value(currencyCode),
+      symbol: symbol == null && nullToAbsent
+          ? const Value.absent()
+          : Value(symbol),
+      currencyMinorUnit: Value(currencyMinorUnit),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory TripCurrencyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TripCurrencyRow(
+      tripId: serializer.fromJson<String>(json['tripId']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+      symbol: serializer.fromJson<String?>(json['symbol']),
+      currencyMinorUnit: serializer.fromJson<int>(json['currencyMinorUnit']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tripId': serializer.toJson<String>(tripId),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+      'symbol': serializer.toJson<String?>(symbol),
+      'currencyMinorUnit': serializer.toJson<int>(currencyMinorUnit),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  TripCurrencyRow copyWith({
+    String? tripId,
+    String? currencyCode,
+    Value<String?> symbol = const Value.absent(),
+    int? currencyMinorUnit,
+    DateTime? createdAt,
+  }) => TripCurrencyRow(
+    tripId: tripId ?? this.tripId,
+    currencyCode: currencyCode ?? this.currencyCode,
+    symbol: symbol.present ? symbol.value : this.symbol,
+    currencyMinorUnit: currencyMinorUnit ?? this.currencyMinorUnit,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  TripCurrencyRow copyWithCompanion(TripCurrenciesCompanion data) {
+    return TripCurrencyRow(
+      tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+      symbol: data.symbol.present ? data.symbol.value : this.symbol,
+      currencyMinorUnit: data.currencyMinorUnit.present
+          ? data.currencyMinorUnit.value
+          : this.currencyMinorUnit,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripCurrencyRow(')
+          ..write('tripId: $tripId, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('symbol: $symbol, ')
+          ..write('currencyMinorUnit: $currencyMinorUnit, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(tripId, currencyCode, symbol, currencyMinorUnit, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TripCurrencyRow &&
+          other.tripId == this.tripId &&
+          other.currencyCode == this.currencyCode &&
+          other.symbol == this.symbol &&
+          other.currencyMinorUnit == this.currencyMinorUnit &&
+          other.createdAt == this.createdAt);
+}
+
+class TripCurrenciesCompanion extends UpdateCompanion<TripCurrencyRow> {
+  final Value<String> tripId;
+  final Value<String> currencyCode;
+  final Value<String?> symbol;
+  final Value<int> currencyMinorUnit;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const TripCurrenciesCompanion({
+    this.tripId = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.symbol = const Value.absent(),
+    this.currencyMinorUnit = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TripCurrenciesCompanion.insert({
+    required String tripId,
+    required String currencyCode,
+    this.symbol = const Value.absent(),
+    required int currencyMinorUnit,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : tripId = Value(tripId),
+       currencyCode = Value(currencyCode),
+       currencyMinorUnit = Value(currencyMinorUnit),
+       createdAt = Value(createdAt);
+  static Insertable<TripCurrencyRow> custom({
+    Expression<String>? tripId,
+    Expression<String>? currencyCode,
+    Expression<String>? symbol,
+    Expression<int>? currencyMinorUnit,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tripId != null) 'trip_id': tripId,
+      if (currencyCode != null) 'currency_code': currencyCode,
+      if (symbol != null) 'symbol': symbol,
+      if (currencyMinorUnit != null) 'currency_minor_unit': currencyMinorUnit,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TripCurrenciesCompanion copyWith({
+    Value<String>? tripId,
+    Value<String>? currencyCode,
+    Value<String?>? symbol,
+    Value<int>? currencyMinorUnit,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return TripCurrenciesCompanion(
+      tripId: tripId ?? this.tripId,
+      currencyCode: currencyCode ?? this.currencyCode,
+      symbol: symbol ?? this.symbol,
+      currencyMinorUnit: currencyMinorUnit ?? this.currencyMinorUnit,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tripId.present) {
+      map['trip_id'] = Variable<String>(tripId.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    if (symbol.present) {
+      map['symbol'] = Variable<String>(symbol.value);
+    }
+    if (currencyMinorUnit.present) {
+      map['currency_minor_unit'] = Variable<int>(currencyMinorUnit.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TripCurrenciesCompanion(')
+          ..write('tripId: $tripId, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('symbol: $symbol, ')
+          ..write('currencyMinorUnit: $currencyMinorUnit, ')
+          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3543,7 +4489,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $ExpenseAllocationsTable expenseAllocations =
       $ExpenseAllocationsTable(this);
+  late final $ExpensePhotosTable expensePhotos = $ExpensePhotosTable(this);
   late final $SettlementsTable settlements = $SettlementsTable(this);
+  late final $TripCurrenciesTable tripCurrencies = $TripCurrenciesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3555,7 +4503,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     expenseCategories,
     expenses,
     expenseAllocations,
+    expensePhotos,
     settlements,
+    tripCurrencies,
     appSettings,
   ];
   @override
@@ -3583,10 +4533,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'expenses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('expense_photos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'trips',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('settlements', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'trips',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('trip_currencies', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3601,6 +4565,7 @@ typedef $$TripsTableCreateCompanionBuilder = TripsCompanion Function({
   required int currencyMinorUnit,
   Value<String?> notes,
   required String status,
+  Value<String?> coverImagePath,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<int> rowid,
@@ -3615,6 +4580,7 @@ typedef $$TripsTableUpdateCompanionBuilder = TripsCompanion Function({
   Value<int> currencyMinorUnit,
   Value<String?> notes,
   Value<String> status,
+  Value<String?> coverImagePath,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -3677,6 +4643,24 @@ final class $$TripsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$TripCurrenciesTable, List<TripCurrencyRow>>
+  _tripCurrenciesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tripCurrencies,
+    aliasName: 'trips__id__trip_currencies__trip_id',
+  );
+
+  $$TripCurrenciesTableProcessedTableManager get tripCurrenciesRefs {
+    final manager = $$TripCurrenciesTableTableManager(
+      $_db,
+      $_db.tripCurrencies,
+    ).filter((f) => f.tripId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tripCurrenciesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
@@ -3729,6 +4713,11 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coverImagePath => $composableBuilder(
+    column: $table.coverImagePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3816,6 +4805,31 @@ class $$TripsTableFilterComposer extends Composer<_$AppDatabase, $TripsTable> {
     );
     return f(composer);
   }
+
+  Expression<bool> tripCurrenciesRefs(
+    Expression<bool> Function($$TripCurrenciesTableFilterComposer f) f,
+  ) {
+    final $$TripCurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tripCurrencies,
+      getReferencedColumn: (t) => t.tripId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripCurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.tripCurrencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TripsTableOrderingComposer
@@ -3872,6 +4886,11 @@ class $$TripsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get coverImagePath => $composableBuilder(
+    column: $table.coverImagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3924,6 +4943,11 @@ class $$TripsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get coverImagePath => $composableBuilder(
+    column: $table.coverImagePath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4005,6 +5029,31 @@ class $$TripsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tripCurrenciesRefs<T extends Object>(
+    Expression<T> Function($$TripCurrenciesTableAnnotationComposer a) f,
+  ) {
+    final $$TripCurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tripCurrencies,
+      getReferencedColumn: (t) => t.tripId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripCurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tripCurrencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TripsTableTableManager
@@ -4024,6 +5073,7 @@ class $$TripsTableTableManager
             bool participantsRefs,
             bool expensesRefs,
             bool settlementsRefs,
+            bool tripCurrenciesRefs,
           })
         > {
   $$TripsTableTableManager(_$AppDatabase db, $TripsTable table)
@@ -4048,6 +5098,7 @@ class $$TripsTableTableManager
                 Value<int> currencyMinorUnit = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String?> coverImagePath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4061,6 +5112,7 @@ class $$TripsTableTableManager
                 currencyMinorUnit: currencyMinorUnit,
                 notes: notes,
                 status: status,
+                coverImagePath: coverImagePath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4076,6 +5128,7 @@ class $$TripsTableTableManager
                 required int currencyMinorUnit,
                 Value<String?> notes = const Value.absent(),
                 required String status,
+                Value<String?> coverImagePath = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -4089,6 +5142,7 @@ class $$TripsTableTableManager
                 currencyMinorUnit: currencyMinorUnit,
                 notes: notes,
                 status: status,
+                coverImagePath: coverImagePath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4106,6 +5160,7 @@ class $$TripsTableTableManager
                 participantsRefs = false,
                 expensesRefs = false,
                 settlementsRefs = false,
+                tripCurrenciesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4113,6 +5168,7 @@ class $$TripsTableTableManager
                     if (participantsRefs) db.participants,
                     if (expensesRefs) db.expenses,
                     if (settlementsRefs) db.settlements,
+                    if (tripCurrenciesRefs) db.tripCurrencies,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4177,6 +5233,26 @@ class $$TripsTableTableManager
                           referencedColumn: 'trip_id',
                           typedResults: items,
                         ),
+                      if (tripCurrenciesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TripRow,
+                          $TripsTable,
+                          TripCurrencyRow,
+                          $TripCurrenciesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TripsTableReferences
+                              ._tripCurrenciesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TripsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tripCurrenciesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'trip_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4201,6 +5277,7 @@ typedef $$TripsTableProcessedTableManager =
         bool participantsRefs,
         bool expensesRefs,
         bool settlementsRefs,
+        bool tripCurrenciesRefs,
       })
     >;
 typedef $$ParticipantsTableCreateCompanionBuilder =
@@ -4210,6 +5287,7 @@ typedef $$ParticipantsTableCreateCompanionBuilder =
       required String displayName,
       Value<String?> colorKey,
       Value<String?> note,
+      Value<String?> leftOn,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -4221,6 +5299,7 @@ typedef $$ParticipantsTableUpdateCompanionBuilder =
       Value<String> displayName,
       Value<String?> colorKey,
       Value<String?> note,
+      Value<String?> leftOn,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -4351,6 +5430,11 @@ class $$ParticipantsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get leftOn => $composableBuilder(
+    column: $table.leftOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4517,6 +5601,11 @@ class $$ParticipantsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get leftOn => $composableBuilder(
+    column: $table.leftOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4573,6 +5662,9 @@ class $$ParticipantsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get leftOn =>
+      $composableBuilder(column: $table.leftOn, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4744,6 +5836,7 @@ class $$ParticipantsTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> leftOn = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4753,6 +5846,7 @@ class $$ParticipantsTableTableManager
                 displayName: displayName,
                 colorKey: colorKey,
                 note: note,
+                leftOn: leftOn,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4764,6 +5858,7 @@ class $$ParticipantsTableTableManager
                 required String displayName,
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> leftOn = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -4773,6 +5868,7 @@ class $$ParticipantsTableTableManager
                 displayName: displayName,
                 colorKey: colorKey,
                 note: note,
+                leftOn: leftOn,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -5269,6 +6365,7 @@ typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
   required String categoryId,
   required String payerParticipantId,
   required String splitMethod,
+  Value<String> kind,
   Value<String?> note,
   required DateTime createdAt,
   required DateTime updatedAt,
@@ -5284,6 +6381,7 @@ typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
   Value<String> categoryId,
   Value<String> payerParticipantId,
   Value<String> splitMethod,
+  Value<String> kind,
   Value<String?> note,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -5370,6 +6468,24 @@ final class $$ExpensesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ExpensePhotosTable, List<ExpensePhotoRow>>
+  _expensePhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.expensePhotos,
+    aliasName: 'expenses__id__expense_photos__expense_id',
+  );
+
+  $$ExpensePhotosTableProcessedTableManager get expensePhotosRefs {
+    final manager = $$ExpensePhotosTableTableManager(
+      $_db,
+      $_db.expensePhotos,
+    ).filter((f) => f.expenseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_expensePhotosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ExpensesTableFilterComposer
@@ -5408,6 +6524,11 @@ class $$ExpensesTableFilterComposer
 
   ColumnFilters<String> get splitMethod => $composableBuilder(
     column: $table.splitMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5519,6 +6640,31 @@ class $$ExpensesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> expensePhotosRefs(
+    Expression<bool> Function($$ExpensePhotosTableFilterComposer f) f,
+  ) {
+    final $$ExpensePhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expensePhotos,
+      getReferencedColumn: (t) => t.expenseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensePhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.expensePhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExpensesTableOrderingComposer
@@ -5557,6 +6703,11 @@ class $$ExpensesTableOrderingComposer
 
   ColumnOrderings<String> get splitMethod => $composableBuilder(
     column: $table.splitMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5680,6 +6831,9 @@ class $$ExpensesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
@@ -5784,6 +6938,31 @@ class $$ExpensesTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> expensePhotosRefs<T extends Object>(
+    Expression<T> Function($$ExpensePhotosTableAnnotationComposer a) f,
+  ) {
+    final $$ExpensePhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.expensePhotos,
+      getReferencedColumn: (t) => t.expenseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensePhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expensePhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExpensesTableTableManager
@@ -5804,6 +6983,7 @@ class $$ExpensesTableTableManager
             bool categoryId,
             bool payerParticipantId,
             bool expenseAllocationsRefs,
+            bool expensePhotosRefs,
           })
         > {
   $$ExpensesTableTableManager(_$AppDatabase db, $ExpensesTable table)
@@ -5828,6 +7008,7 @@ class $$ExpensesTableTableManager
                 Value<String> categoryId = const Value.absent(),
                 Value<String> payerParticipantId = const Value.absent(),
                 Value<String> splitMethod = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -5842,6 +7023,7 @@ class $$ExpensesTableTableManager
                 categoryId: categoryId,
                 payerParticipantId: payerParticipantId,
                 splitMethod: splitMethod,
+                kind: kind,
                 note: note,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5858,6 +7040,7 @@ class $$ExpensesTableTableManager
                 required String categoryId,
                 required String payerParticipantId,
                 required String splitMethod,
+                Value<String> kind = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -5872,6 +7055,7 @@ class $$ExpensesTableTableManager
                 categoryId: categoryId,
                 payerParticipantId: payerParticipantId,
                 splitMethod: splitMethod,
+                kind: kind,
                 note: note,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5891,11 +7075,13 @@ class $$ExpensesTableTableManager
                 categoryId = false,
                 payerParticipantId = false,
                 expenseAllocationsRefs = false,
+                expensePhotosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (expenseAllocationsRefs) db.expenseAllocations,
+                    if (expensePhotosRefs) db.expensePhotos,
                   ],
                   addJoins:
                       <
@@ -5971,6 +7157,26 @@ class $$ExpensesTableTableManager
                           referencedColumn: 'expense_id',
                           typedResults: items,
                         ),
+                      if (expensePhotosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExpenseRow,
+                          $ExpensesTable,
+                          ExpensePhotoRow,
+                          $ExpensePhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExpensesTableReferences
+                              ._expensePhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExpensesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).expensePhotosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'expense_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5996,6 +7202,7 @@ typedef $$ExpensesTableProcessedTableManager =
         bool categoryId,
         bool payerParticipantId,
         bool expenseAllocationsRefs,
+        bool expensePhotosRefs,
       })
     >;
 typedef $$ExpenseAllocationsTableCreateCompanionBuilder =
@@ -6437,6 +7644,326 @@ typedef $$ExpenseAllocationsTableProcessedTableManager =
       ExpenseAllocationRow,
       PrefetchHooks Function({bool expenseId, bool participantId})
     >;
+typedef $$ExpensePhotosTableCreateCompanionBuilder =
+    ExpensePhotosCompanion Function({
+      required String id,
+      required String expenseId,
+      required String localPath,
+      Value<int> sortOrder,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$ExpensePhotosTableUpdateCompanionBuilder =
+    ExpensePhotosCompanion Function({
+      Value<String> id,
+      Value<String> expenseId,
+      Value<String> localPath,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$ExpensePhotosTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ExpensePhotosTable, ExpensePhotoRow> {
+  $$ExpensePhotosTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ExpensesTable _expenseIdTable(_$AppDatabase db) =>
+      db.expenses.createAlias('expense_photos__expense_id__expenses__id');
+
+  $$ExpensesTableProcessedTableManager get expenseId {
+    final $_column = $_itemColumn<String>('expense_id')!;
+
+    final manager = $$ExpensesTableTableManager(
+      $_db,
+      $_db.expenses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_expenseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExpensePhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $ExpensePhotosTable> {
+  $$ExpensePhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localPath => $composableBuilder(
+    column: $table.localPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExpensesTableFilterComposer get expenseId {
+    final $$ExpensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.expenseId,
+      referencedTable: $db.expenses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensesTableFilterComposer(
+            $db: $db,
+            $table: $db.expenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpensePhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExpensePhotosTable> {
+  $$ExpensePhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localPath => $composableBuilder(
+    column: $table.localPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExpensesTableOrderingComposer get expenseId {
+    final $$ExpensesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.expenseId,
+      referencedTable: $db.expenses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensesTableOrderingComposer(
+            $db: $db,
+            $table: $db.expenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpensePhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExpensePhotosTable> {
+  $$ExpensePhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get localPath =>
+      $composableBuilder(column: $table.localPath, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ExpensesTableAnnotationComposer get expenseId {
+    final $$ExpensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.expenseId,
+      referencedTable: $db.expenses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExpensePhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExpensePhotosTable,
+          ExpensePhotoRow,
+          $$ExpensePhotosTableFilterComposer,
+          $$ExpensePhotosTableOrderingComposer,
+          $$ExpensePhotosTableAnnotationComposer,
+          $$ExpensePhotosTableCreateCompanionBuilder,
+          $$ExpensePhotosTableUpdateCompanionBuilder,
+          (ExpensePhotoRow, $$ExpensePhotosTableReferences),
+          ExpensePhotoRow,
+          PrefetchHooks Function({bool expenseId})
+        > {
+  $$ExpensePhotosTableTableManager(_$AppDatabase db, $ExpensePhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExpensePhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExpensePhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExpensePhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> expenseId = const Value.absent(),
+                Value<String> localPath = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExpensePhotosCompanion(
+                id: id,
+                expenseId: expenseId,
+                localPath: localPath,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String expenseId,
+                required String localPath,
+                Value<int> sortOrder = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ExpensePhotosCompanion.insert(
+                id: id,
+                expenseId: expenseId,
+                localPath: localPath,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExpensePhotosTable, ExpensePhotoRow>(table),
+                  $$ExpensePhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({expenseId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (expenseId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.expenseId,
+                        referencedTable: $$ExpensePhotosTableReferences
+                            ._expenseIdTable(db),
+                        referencedColumn: $$ExpensePhotosTableReferences
+                            ._expenseIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExpensePhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExpensePhotosTable,
+      ExpensePhotoRow,
+      $$ExpensePhotosTableFilterComposer,
+      $$ExpensePhotosTableOrderingComposer,
+      $$ExpensePhotosTableAnnotationComposer,
+      $$ExpensePhotosTableCreateCompanionBuilder,
+      $$ExpensePhotosTableUpdateCompanionBuilder,
+      (ExpensePhotoRow, $$ExpensePhotosTableReferences),
+      ExpensePhotoRow,
+      PrefetchHooks Function({bool expenseId})
+    >;
 typedef $$SettlementsTableCreateCompanionBuilder =
     SettlementsCompanion Function({
       required String id,
@@ -6444,6 +7971,7 @@ typedef $$SettlementsTableCreateCompanionBuilder =
       required String fromParticipantId,
       required String toParticipantId,
       required int amountMinor,
+      Value<String> currencyCode,
       required String settlementDate,
       Value<String?> note,
       Value<String?> paymentMethodLabel,
@@ -6458,6 +7986,7 @@ typedef $$SettlementsTableUpdateCompanionBuilder =
       Value<String> fromParticipantId,
       Value<String> toParticipantId,
       Value<int> amountMinor,
+      Value<String> currencyCode,
       Value<String> settlementDate,
       Value<String?> note,
       Value<String?> paymentMethodLabel,
@@ -6540,6 +8069,11 @@ class $$SettlementsTableFilterComposer
 
   ColumnFilters<int> get amountMinor => $composableBuilder(
     column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6657,6 +8191,11 @@ class $$SettlementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get settlementDate => $composableBuilder(
     column: $table.settlementDate,
     builder: (column) => ColumnOrderings(column),
@@ -6766,6 +8305,11 @@ class $$SettlementsTableAnnotationComposer
 
   GeneratedColumn<int> get amountMinor => $composableBuilder(
     column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
     builder: (column) => column,
   );
 
@@ -6895,6 +8439,7 @@ class $$SettlementsTableTableManager
                 Value<String> fromParticipantId = const Value.absent(),
                 Value<String> toParticipantId = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<String> settlementDate = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String?> paymentMethodLabel = const Value.absent(),
@@ -6907,6 +8452,7 @@ class $$SettlementsTableTableManager
                 fromParticipantId: fromParticipantId,
                 toParticipantId: toParticipantId,
                 amountMinor: amountMinor,
+                currencyCode: currencyCode,
                 settlementDate: settlementDate,
                 note: note,
                 paymentMethodLabel: paymentMethodLabel,
@@ -6921,6 +8467,7 @@ class $$SettlementsTableTableManager
                 required String fromParticipantId,
                 required String toParticipantId,
                 required int amountMinor,
+                Value<String> currencyCode = const Value.absent(),
                 required String settlementDate,
                 Value<String?> note = const Value.absent(),
                 Value<String?> paymentMethodLabel = const Value.absent(),
@@ -6933,6 +8480,7 @@ class $$SettlementsTableTableManager
                 fromParticipantId: fromParticipantId,
                 toParticipantId: toParticipantId,
                 amountMinor: amountMinor,
+                currencyCode: currencyCode,
                 settlementDate: settlementDate,
                 note: note,
                 paymentMethodLabel: paymentMethodLabel,
@@ -7035,6 +8583,332 @@ typedef $$SettlementsTableProcessedTableManager =
         bool fromParticipantId,
         bool toParticipantId,
       })
+    >;
+typedef $$TripCurrenciesTableCreateCompanionBuilder =
+    TripCurrenciesCompanion Function({
+      required String tripId,
+      required String currencyCode,
+      Value<String?> symbol,
+      required int currencyMinorUnit,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$TripCurrenciesTableUpdateCompanionBuilder =
+    TripCurrenciesCompanion Function({
+      Value<String> tripId,
+      Value<String> currencyCode,
+      Value<String?> symbol,
+      Value<int> currencyMinorUnit,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$TripCurrenciesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $TripCurrenciesTable, TripCurrencyRow> {
+  $$TripCurrenciesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TripsTable _tripIdTable(_$AppDatabase db) =>
+      db.trips.createAlias('trip_currencies__trip_id__trips__id');
+
+  $$TripsTableProcessedTableManager get tripId {
+    final $_column = $_itemColumn<String>('trip_id')!;
+
+    final manager = $$TripsTableTableManager(
+      $_db,
+      $_db.trips,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tripIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TripCurrenciesTableFilterComposer
+    extends Composer<_$AppDatabase, $TripCurrenciesTable> {
+  $$TripCurrenciesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get symbol => $composableBuilder(
+    column: $table.symbol,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currencyMinorUnit => $composableBuilder(
+    column: $table.currencyMinorUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TripsTableFilterComposer get tripId {
+    final $$TripsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableFilterComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TripCurrenciesTableOrderingComposer
+    extends Composer<_$AppDatabase, $TripCurrenciesTable> {
+  $$TripCurrenciesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get symbol => $composableBuilder(
+    column: $table.symbol,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currencyMinorUnit => $composableBuilder(
+    column: $table.currencyMinorUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TripsTableOrderingComposer get tripId {
+    final $$TripsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableOrderingComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TripCurrenciesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TripCurrenciesTable> {
+  $$TripCurrenciesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get symbol =>
+      $composableBuilder(column: $table.symbol, builder: (column) => column);
+
+  GeneratedColumn<int> get currencyMinorUnit => $composableBuilder(
+    column: $table.currencyMinorUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$TripsTableAnnotationComposer get tripId {
+    final $$TripsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.trips,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trips,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TripCurrenciesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TripCurrenciesTable,
+          TripCurrencyRow,
+          $$TripCurrenciesTableFilterComposer,
+          $$TripCurrenciesTableOrderingComposer,
+          $$TripCurrenciesTableAnnotationComposer,
+          $$TripCurrenciesTableCreateCompanionBuilder,
+          $$TripCurrenciesTableUpdateCompanionBuilder,
+          (TripCurrencyRow, $$TripCurrenciesTableReferences),
+          TripCurrencyRow,
+          PrefetchHooks Function({bool tripId})
+        > {
+  $$TripCurrenciesTableTableManager(
+    _$AppDatabase db,
+    $TripCurrenciesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TripCurrenciesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TripCurrenciesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TripCurrenciesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> tripId = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<String?> symbol = const Value.absent(),
+                Value<int> currencyMinorUnit = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TripCurrenciesCompanion(
+                tripId: tripId,
+                currencyCode: currencyCode,
+                symbol: symbol,
+                currencyMinorUnit: currencyMinorUnit,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String tripId,
+                required String currencyCode,
+                Value<String?> symbol = const Value.absent(),
+                required int currencyMinorUnit,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TripCurrenciesCompanion.insert(
+                tripId: tripId,
+                currencyCode: currencyCode,
+                symbol: symbol,
+                currencyMinorUnit: currencyMinorUnit,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TripCurrenciesTable, TripCurrencyRow>(table),
+                  $$TripCurrenciesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({tripId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (tripId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tripId,
+                        referencedTable: $$TripCurrenciesTableReferences
+                            ._tripIdTable(db),
+                        referencedColumn: $$TripCurrenciesTableReferences
+                            ._tripIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TripCurrenciesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TripCurrenciesTable,
+      TripCurrencyRow,
+      $$TripCurrenciesTableFilterComposer,
+      $$TripCurrenciesTableOrderingComposer,
+      $$TripCurrenciesTableAnnotationComposer,
+      $$TripCurrenciesTableCreateCompanionBuilder,
+      $$TripCurrenciesTableUpdateCompanionBuilder,
+      (TripCurrencyRow, $$TripCurrenciesTableReferences),
+      TripCurrencyRow,
+      PrefetchHooks Function({bool tripId})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -7197,8 +9071,12 @@ class $AppDatabaseManager {
       $$ExpensesTableTableManager(_db, _db.expenses);
   $$ExpenseAllocationsTableTableManager get expenseAllocations =>
       $$ExpenseAllocationsTableTableManager(_db, _db.expenseAllocations);
+  $$ExpensePhotosTableTableManager get expensePhotos =>
+      $$ExpensePhotosTableTableManager(_db, _db.expensePhotos);
   $$SettlementsTableTableManager get settlements =>
       $$SettlementsTableTableManager(_db, _db.settlements);
+  $$TripCurrenciesTableTableManager get tripCurrencies =>
+      $$TripCurrenciesTableTableManager(_db, _db.tripCurrencies);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

@@ -1,16 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/core/currency/currency_amount.dart';
 import 'package:travelsplit/core/currency/currency_definition.dart';
 import 'package:travelsplit/core/currency/percent_parsing.dart';
+import 'package:travelsplit/core/currency/supported_currencies.dart';
 import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/app_failure.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
 import 'package:travelsplit/core/errors/result.dart';
 import 'package:travelsplit/core/time/date_only.dart';
+import 'package:travelsplit/core/widgets/form_layout.dart';
+import 'package:travelsplit/core/widgets/unsaved_changes_scope.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
+import 'package:travelsplit/features/expenses/domain/expense_photo.dart';
 import 'package:travelsplit/features/expenses/domain/expense_split_calculator.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
@@ -18,6 +26,7 @@ import 'package:travelsplit/features/expenses/presentation/category_labels.dart'
 import 'package:travelsplit/features/expenses/presentation/expenses_providers.dart';
 import 'package:travelsplit/features/participants/domain/participant.dart';
 import 'package:travelsplit/features/participants/presentation/participants_providers.dart';
+import 'package:travelsplit/features/settings/presentation/settings_providers.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
 class ExpenseFormScreen extends ConsumerStatefulWidget {
@@ -51,13 +60,25 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   Expense? _existing;
   var _loading = true;
   var _saving = false;
+  var _dirty = false;
   String? _splitError;
+
+  void _markDirty() {
+    if (_dirty || _loading || _saving) return;
+    setState(() => _dirty = true);
+  }
   var _tripCurrencyCode = 'BDT';
-  var _tripMinorUnit = 2;
+  var _kind = ExpenseKind.standard;
+  final List<ExpensePhoto> _savedPhotos = [];
+  final List<String> _pendingPhotoPaths = [];
+  final _picker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
+    _titleController.addListener(_markDirty);
+    _amountController.addListener(_markDirty);
+    _noteController.addListener(_markDirty);
     WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
@@ -100,13 +121,16 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
     if (trip != null) {
       _tripCurrencyCode = trip.currencyCode;
-      _tripMinorUnit = trip.currencyMinorUnit;
     }
     _categoryId ??= categories.isEmpty ? null : categories.first.id;
-    _payerId ??= participants.first.id;
+    final active = [
+      for (final p in participants)
+        if (p.wasActiveOn(_date)) p,
+    ];
+    _payerId ??= (active.isNotEmpty ? active.first : participants.first).id;
     _selectedParticipantIds
       ..clear()
-      ..addAll(participants.map((p) => p.id));
+      ..addAll(active.map((p) => p.id));
     _ensureControllers(participants);
 
     if (widget.isEditing) {
@@ -122,12 +146,11 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         context.pop();
         return;
       }
-      final currency = CurrencyDefinition(
-        code: expense.currencyCode,
-        minorUnit: _tripMinorUnit,
-      );
+      final currency = SupportedCurrencies.byCode(expense.currencyCode);
       _existing = expense;
       _titleController.text = expense.title;
+      _tripCurrencyCode = expense.currencyCode;
+      _kind = expense.kind;
       _amountController.text = CurrencyAmount(
         minorUnits: expense.amountMinor,
         currency: currency,
@@ -147,9 +170,47 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         ).toNormalizedDecimalString();
         _weightControllers[allocation.participantId]?.text = '1';
       }
+      final photos =
+          (await ref
+                  .read(expensePhotoRepositoryProvider)
+                  .listByExpense(expense.id))
+              .valueOrNull ??
+          [];
+      _savedPhotos
+        ..clear()
+        ..addAll(photos);
     }
 
     setState(() => _loading = false);
+  }
+
+  int get _photoCount => _savedPhotos.length + _pendingPhotoPaths.length;
+
+  Future<void> _addPhoto() async {
+    final l10n = AppLocalizations.of(context);
+    if (_photoCount >= ExpensePhotoLimits.maxPerExpense) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.expensePhotoLimit)));
+      return;
+    }
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 2000,
+    );
+    if (file == null || !mounted) return;
+    setState(() {
+      _pendingPhotoPaths.add(file.path);
+      _dirty = true;
+    });
+  }
+
+  Future<void> _persistPendingPhotos(String expenseId) async {
+    final repo = ref.read(expensePhotoRepositoryProvider);
+    for (final path in List<String>.from(_pendingPhotoPaths)) {
+      await repo.addFromPath(expenseId: expenseId, sourcePath: path);
+    }
+    _pendingPhotoPaths.clear();
   }
 
   void _ensureControllers(List<Participant> participants) {
@@ -168,9 +229,15 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _amountController.dispose();
-    _noteController.dispose();
+    _titleController
+      ..removeListener(_markDirty)
+      ..dispose();
+    _amountController
+      ..removeListener(_markDirty)
+      ..dispose();
+    _noteController
+      ..removeListener(_markDirty)
+      ..dispose();
     for (final c in _exactControllers.values) {
       c.dispose();
     }
@@ -184,7 +251,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   }
 
   CurrencyDefinition get _currency =>
-      CurrencyDefinition(code: _tripCurrencyCode, minorUnit: _tripMinorUnit);
+      SupportedCurrencies.byCode(_tripCurrencyCode);
 
   Result<List<SplitAllocation>> _computeSplit({
     required int totalMinor,
@@ -313,6 +380,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               categoryId: _categoryId!,
               payerParticipantId: _payerId!,
               splitMethod: _method,
+              kind: _kind,
               note: note.isEmpty ? null : note,
               allocations: allocations,
               createdAt: _existing!.createdAt,
@@ -329,14 +397,18 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             payerParticipantId: _payerId!,
             splitMethod: _method,
             allocations: allocations,
+            kind: _kind,
             note: note.isEmpty ? null : note,
           );
 
     if (!mounted) return;
     setState(() => _saving = false);
 
-    result.fold(
-      onSuccess: (_) {
+    await result.fold(
+      onSuccess: (expense) async {
+        await _persistPendingPhotos(expense.id);
+        if (!mounted) return;
+        setState(() => _dirty = false);
         ref.invalidate(expensesByTripProvider(widget.tripId));
         if (widget.isEditing) {
           ref.invalidate(expenseProvider(widget.expenseId!));
@@ -345,7 +417,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             .showSnackBar(SnackBar(content: Text(l10n.expenseSaved)));
         context.pop();
       },
-      onFailure: (failure) {
+      onFailure: (failure) async {
+        if (!mounted) return;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(failureMessage(failure))));
       },
@@ -387,10 +460,15 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final trip = tripAsync.asData?.value;
     final participants = participantsAsync.asData?.value ?? [];
     final categories = categoriesAsync.asData?.value ?? [];
-    if (trip != null) {
-      _tripCurrencyCode = trip.currencyCode;
-      _tripMinorUnit = trip.currencyMinorUnit;
-    }
+    final tripCurrencies =
+        ref.watch(tripCurrenciesProvider(widget.tripId)).asData?.value ?? [];
+    final custom = ref.watch(customCurrenciesProvider);
+    final currencyCodes = {
+      if (trip != null) trip.currencyCode,
+      _tripCurrencyCode,
+      for (final c in tripCurrencies) c.currencyCode,
+    }.toList()
+      ..sort();
     _ensureControllers(participants);
 
     final amountParsed = CurrencyAmount.parseNormalized(
@@ -406,7 +484,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final previewSum = preview?.fold<int>(0, (s, a) => s + a.amountMinor) ?? 0;
     final remaining = totalMinor - previewSum;
 
-    return Scaffold(
+    return UnsavedChangesScope(
+      isDirty: _dirty,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           widget.isEditing ? l10n.expenseEditTitle : l10n.expenseCreateTitle,
@@ -415,8 +495,33 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: FormLayout.edgePadding,
           children: [
+            Text(
+              l10n.expenseKindLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            FormLayout.sectionTitleGap,
+            SegmentedButton<ExpenseKind>(
+              segments: [
+                ButtonSegment(
+                  value: ExpenseKind.standard,
+                  label: Text(l10n.expenseKindStandard),
+                ),
+                ButtonSegment(
+                  value: ExpenseKind.advance,
+                  label: Text(l10n.expenseKindAdvance),
+                ),
+              ],
+              selected: {_kind},
+              onSelectionChanged: (selected) {
+                setState(() {
+                  _kind = selected.first;
+                  _dirty = true;
+                });
+              },
+            ),
+            FormLayout.sectionGap,
             TextFormField(
               controller: _titleController,
               textCapitalization: TextCapitalization.sentences,
@@ -428,14 +533,48 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 12),
+            FormLayout.fieldGap,
+            InputDecorator(
+              decoration: InputDecoration(labelText: l10n.tripCurrencyLabel),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: currencyCodes.contains(_tripCurrencyCode)
+                      ? _tripCurrencyCode
+                      : currencyCodes.firstOrNull,
+                  items: [
+                    for (final code in currencyCodes)
+                      DropdownMenuItem(
+                        value: code,
+                        child: Text(
+                          SupportedCurrencies.resolve(
+                            code,
+                            custom: custom,
+                          ).hasSymbol
+                              ? '${SupportedCurrencies.resolve(code, custom: custom).displayMark} $code'
+                              : code,
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() {
+                      _tripCurrencyCode = value;
+                      _dirty = true;
+                    });
+                  },
+                ),
+              ),
+            ),
+            FormLayout.fieldGap,
             TextFormField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: '${l10n.expenseAmountLabel} ($_tripCurrencyCode)',
+                labelText:
+                    '${l10n.expenseAmountLabel} (${SupportedCurrencies.resolve(_tripCurrencyCode, custom: custom).displayMark})',
               ),
               onChanged: (_) => setState(() {}),
               validator: (value) {
@@ -449,26 +588,40 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 return null;
               },
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.expenseDateLabel),
-              subtitle: Text(_date.toIso()),
-              trailing: IconButton(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime(_date.year, _date.month, _date.day),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() => _date = DateOnly.fromDateTime(picked));
-                  }
-                },
-                icon: const Icon(Icons.calendar_today_outlined),
-              ),
+            FormLayout.fieldGap,
+            FormDateField(
+              label: l10n.expenseDateLabel,
+              value: _date.toIso(),
+              onPick: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime(_date.year, _date.month, _date.day),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                );
+                if (picked != null) {
+                  setState(() {
+                    _dirty = true;
+                    _date = DateOnly.fromDateTime(picked);
+                    final activeIds = {
+                      for (final p in participants)
+                        if (p.wasActiveOn(_date)) p.id,
+                    };
+                    _selectedParticipantIds.removeWhere(
+                      (id) => !activeIds.contains(id),
+                    );
+                    if (_selectedParticipantIds.isEmpty) {
+                      _selectedParticipantIds.addAll(activeIds);
+                    }
+                    if (_payerId == null || !activeIds.contains(_payerId)) {
+                      _payerId = activeIds.isEmpty ? null : activeIds.first;
+                    }
+                  });
+                }
+              },
             ),
             if (categories.isNotEmpty) ...[
+              FormLayout.fieldGap,
               InputDecorator(
                 decoration: InputDecoration(
                   labelText: l10n.expenseCategoryLabel,
@@ -484,12 +637,15 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                           child: Text(categoryLabel(l10n, category.nameKey)),
                         ),
                     ],
-                    onChanged: (value) => setState(() => _categoryId = value),
+                    onChanged: (value) => setState(() {
+                      _categoryId = value;
+                      _dirty = true;
+                    }),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
             ],
+            FormLayout.fieldGap,
             InputDecorator(
               decoration: InputDecoration(labelText: l10n.expensePayerLabel),
               child: DropdownButtonHideUnderline(
@@ -498,21 +654,116 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   value: _payerId,
                   items: [
                     for (final participant in participants)
-                      DropdownMenuItem(
-                        value: participant.id,
-                        child: Text(participant.displayName),
-                      ),
+                      if (participant.wasActiveOn(_date))
+                        DropdownMenuItem(
+                          value: participant.id,
+                          child: Text(participant.displayName),
+                        ),
                   ],
-                  onChanged: (value) => setState(() => _payerId = value),
+                  onChanged: (value) => setState(() {
+                    _payerId = value;
+                    _dirty = true;
+                  }),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            FormLayout.sectionGap,
+            Text(
+              l10n.expensePhotosLabel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.expensePhotosHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            FormLayout.sectionTitleGap,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final photo in _savedPhotos)
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.file(
+                          File(photo.localPath),
+                          width: 88,
+                          height: 88,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: IconButton.filledTonal(
+                          style: IconButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(28, 28),
+                          ),
+                          onPressed: () async {
+                            await ref
+                                .read(expensePhotoRepositoryProvider)
+                                .delete(photo.id);
+                            setState(() {
+                              _savedPhotos.remove(photo);
+                              _dirty = true;
+                            });
+                          },
+                          icon: const Icon(Icons.close, size: 16),
+                          tooltip: l10n.expensePhotoRemove,
+                        ),
+                      ),
+                    ],
+                  ),
+                for (final path in _pendingPhotoPaths)
+                  Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.file(
+                          File(path),
+                          width: 88,
+                          height: 88,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: IconButton.filledTonal(
+                          style: IconButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(28, 28),
+                          ),
+                          onPressed: () =>
+                              setState(() {
+                                _pendingPhotoPaths.remove(path);
+                                _dirty = true;
+                              }),
+                          icon: const Icon(Icons.close, size: 16),
+                          tooltip: l10n.expensePhotoRemove,
+                        ),
+                      ),
+                    ],
+                  ),
+                if (_photoCount < ExpensePhotoLimits.maxPerExpense)
+                  OutlinedButton.icon(
+                    onPressed: _addPhoto,
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: Text(l10n.expensePhotoAdd),
+                  ),
+              ],
+            ),
+            FormLayout.sectionGap,
             Text(
               l10n.expenseSplitMethodLabel,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            FormLayout.sectionTitleGap,
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -521,70 +772,88 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   ChoiceChip(
                     label: Text(_methodLabel(l10n, method)),
                     selected: _method == method,
-                    onSelected: (_) => setState(() => _method = method),
+                    onSelected: (_) => setState(() {
+                      _method = method;
+                      _dirty = true;
+                    }),
                   ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(switch (_method) {
-              SplitMethod.exact => l10n.splitExactHint,
-              SplitMethod.percentage => l10n.splitPercentageHint,
-              SplitMethod.weighted => l10n.splitWeightedHint,
-              SplitMethod.equal => l10n.expenseSplitAmongLabel,
-            }, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 8),
-            for (final participant in participants)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Checkbox(
-                    value: _selectedParticipantIds.contains(participant.id),
-                    onChanged: (checked) {
-                      setState(() {
-                        if (checked == true) {
-                          _selectedParticipantIds.add(participant.id);
-                        } else {
-                          _selectedParticipantIds.remove(participant.id);
-                        }
-                      });
-                    },
-                  ),
-                  Expanded(child: Text(participant.displayName)),
-                  if (_selectedParticipantIds.contains(participant.id) &&
-                      _method != SplitMethod.equal)
-                    SizedBox(
-                      width: 88,
-                      child: TextField(
-                        controller: switch (_method) {
-                          SplitMethod.exact =>
-                            _exactControllers[participant.id],
-                          SplitMethod.percentage =>
-                            _percentControllers[participant.id],
-                          SplitMethod.weighted =>
-                            _weightControllers[participant.id],
-                          SplitMethod.equal => null,
-                        },
-                        keyboardType: _method == SplitMethod.weighted
-                            ? TextInputType.number
-                            : const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          suffixText: _method == SplitMethod.percentage
-                              ? l10n.splitPercentLabel
-                              : null,
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                ],
+            FormLayout.sectionTitleGap,
+            Text(
+              switch (_method) {
+                SplitMethod.exact => l10n.splitExactHint,
+                SplitMethod.percentage => l10n.splitPercentageHint,
+                SplitMethod.weighted => l10n.splitWeightedHint,
+                SplitMethod.equal => l10n.expenseSplitAmongLabel,
+              },
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
-            const SizedBox(height: 12),
+            ),
+            FormLayout.sectionTitleGap,
+            for (final participant in participants)
+              if (participant.wasActiveOn(_date))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Checkbox(
+                        value: _selectedParticipantIds.contains(participant.id),
+                        onChanged: (checked) {
+                          setState(() {
+                            _dirty = true;
+                            if (checked == true) {
+                              _selectedParticipantIds.add(participant.id);
+                            } else {
+                              _selectedParticipantIds.remove(participant.id);
+                            }
+                          });
+                        },
+                      ),
+                      Expanded(child: Text(participant.displayName)),
+                      if (_selectedParticipantIds.contains(participant.id) &&
+                          _method != SplitMethod.equal)
+                        SizedBox(
+                          width: 100,
+                          child: TextField(
+                            controller: switch (_method) {
+                              SplitMethod.exact =>
+                                _exactControllers[participant.id],
+                              SplitMethod.percentage =>
+                                _percentControllers[participant.id],
+                              SplitMethod.weighted =>
+                                _weightControllers[participant.id],
+                              SplitMethod.equal => null,
+                            },
+                            keyboardType: _method == SplitMethod.weighted
+                                ? TextInputType.number
+                                : const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              suffixText: _method == SplitMethod.percentage
+                                  ? l10n.splitPercentLabel
+                                  : null,
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            FormLayout.sectionGap,
             Text(
               l10n.expenseAllocationPreview,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            FormLayout.sectionTitleGap,
             if (preview == null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -626,13 +895,13 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            FormLayout.sectionGap,
             TextFormField(
               controller: _noteController,
-              maxLines: 2,
+              maxLines: 3,
               decoration: InputDecoration(labelText: l10n.expenseNoteLabel),
             ),
-            const SizedBox(height: 24),
+            FormLayout.sectionGap,
             FilledButton(
               onPressed: _saving || preview == null || remaining != 0
                   ? null
@@ -645,13 +914,25 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     )
                   : Text(l10n.commonSave),
             ),
+            const SizedBox(height: 8),
             TextButton(
-              onPressed: _saving ? null : () => context.pop(),
+              onPressed: _saving
+                  ? null
+                  : () async {
+                      if (_dirty) {
+                        final discard =
+                            await UnsavedChangesScope.confirmDiscard(context);
+                        if (!context.mounted || !discard) return;
+                        setState(() => _dirty = false);
+                      }
+                      if (context.mounted) context.pop();
+                    },
               child: Text(l10n.commonCancel),
             ),
           ],
         ),
       ),
+    ),
     );
   }
 }

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travelsplit/app/localization/generated/app_localizations.dart';
 import 'package:travelsplit/app/router/app_routes.dart';
+import 'package:travelsplit/core/database/database_providers.dart';
 import 'package:travelsplit/core/errors/failure_message.dart';
+import 'package:travelsplit/features/trips/domain/trip.dart';
 import 'package:travelsplit/features/trips/presentation/trip_list_tile.dart';
 import 'package:travelsplit/features/trips/presentation/trips_providers.dart';
 
@@ -40,18 +42,49 @@ class ArchivedTripsScreen extends ConsumerWidget {
             return Center(child: Text(l10n.tripsArchivedEmpty));
           }
           return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             itemCount: trips.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final trip = trips[index];
-              return TripListTile(
-                trip: trip,
-                onTap: () => context.push(AppRoutes.tripDetail(trip.id)),
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: TripListTile(
+                  trip: trip,
+                  onTap: () => context.push(AppRoutes.tripDetail(trip.id)),
+                  onToggleStatus: () => _restoreTrip(context, ref, trip),
+                ),
               );
             },
           );
         },
       ),
+    );
+  }
+
+  Future<void> _restoreTrip(
+    BuildContext context,
+    WidgetRef ref,
+    Trip trip,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await ref.read(tripRepositoryProvider).restore(trip.id);
+    if (!context.mounted) return;
+    result.fold(
+      onSuccess: (_) {
+        refreshTripLists(ref);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.tripRestoredMessage)),
+        );
+      },
+      onFailure: (failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failureMessage(failure))),
+        );
+      },
     );
   }
 }

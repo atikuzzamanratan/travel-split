@@ -16,6 +16,7 @@ class TravelSplitApp extends ConsumerWidget {
     final localePreference = ref.watch(localePreferenceProvider);
 
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

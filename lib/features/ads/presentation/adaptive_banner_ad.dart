@@ -109,15 +109,13 @@ class _AdaptiveBannerAdState extends ConsumerState<AdaptiveBannerAd> {
       return const SizedBox.shrink();
     }
 
+    // Parent shell applies bottom SafeArea; do not pad again here.
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          width: banner.size.width.toDouble(),
-          height: banner.size.height.toDouble(),
-          child: AdWidget(ad: banner),
-        ),
+      child: SizedBox(
+        width: banner.size.width.toDouble(),
+        height: banner.size.height.toDouble(),
+        child: AdWidget(ad: banner),
       ),
     );
   }

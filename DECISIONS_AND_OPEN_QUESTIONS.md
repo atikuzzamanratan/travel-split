@@ -90,3 +90,4 @@ Confirm final app title, icon, colors, and store positioning before release.
 - 2026-12-15: Phase 8 text share + CSV export; default currency; About/Privacy screens.
 - 2026-12-15: AdMob test banners on Trips (Google sample IDs); billing still deferred.
 - 2026-12-15: TravelSplit app icon + wordmark logo added (teal suitcase/split mark); Android launcher mipmaps + adaptive icon.
+- 2026-12-15: Rebrand to ocean blue/white; full Bangla UI copy; expense photos (max 2); member leave-with-date; clearer trips UI.

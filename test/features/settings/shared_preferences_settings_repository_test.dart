@@ -13,9 +13,9 @@ void main() {
     repository = SharedPreferencesSettingsRepository(prefs);
   });
 
-  test('defaults theme to system and locale to system', () {
+  test('defaults theme to system and locale to English', () {
     expect(repository.readThemeModeSync(), ThemeMode.system);
-    expect(repository.readLocalePreferenceSync(), AppLocalePreference.system);
+    expect(repository.readLocalePreferenceSync(), AppLocalePreference.english);
   });
 
   test('defaults currency to BDT', () {

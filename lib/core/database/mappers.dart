@@ -1,11 +1,14 @@
 import 'package:travelsplit/core/database/app_database.dart';
 import 'package:travelsplit/core/time/date_only.dart';
 import 'package:travelsplit/features/expenses/domain/expense.dart';
+import 'package:travelsplit/features/expenses/domain/expense_kind.dart';
+import 'package:travelsplit/features/expenses/domain/expense_photo.dart';
 import 'package:travelsplit/features/expenses/domain/split_allocation.dart';
 import 'package:travelsplit/features/expenses/domain/split_method.dart';
 import 'package:travelsplit/features/participants/domain/participant.dart';
 import 'package:travelsplit/features/settlements/domain/settlement.dart';
 import 'package:travelsplit/features/trips/domain/trip.dart';
+import 'package:travelsplit/features/trips/domain/trip_currency.dart';
 
 Trip mapTrip(TripRow row) {
   return Trip(
@@ -17,6 +20,7 @@ Trip mapTrip(TripRow row) {
     currencyCode: row.currencyCode,
     currencyMinorUnit: row.currencyMinorUnit,
     notes: row.notes,
+    coverImagePath: row.coverImagePath,
     status: TripStatus.values.byName(row.status),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -30,8 +34,19 @@ Participant mapParticipant(ParticipantRow row) {
     displayName: row.displayName,
     colorKey: row.colorKey,
     note: row.note,
+    leftOn: row.leftOn == null ? null : DateOnly.parseIso(row.leftOn!),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+  );
+}
+
+ExpensePhoto mapExpensePhoto(ExpensePhotoRow row) {
+  return ExpensePhoto(
+    id: row.id,
+    expenseId: row.expenseId,
+    localPath: row.localPath,
+    sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
   );
 }
 
@@ -56,6 +71,7 @@ Expense mapExpense(ExpenseRow row, List<ExpenseAllocationRow> allocationRows) {
     categoryId: row.categoryId,
     payerParticipantId: row.payerParticipantId,
     splitMethod: SplitMethod.values.byName(row.splitMethod),
+    kind: ExpenseKindX.fromStorage(row.kind),
     note: row.note,
     allocations: [
       for (final allocation in allocationRows)
@@ -76,10 +92,21 @@ Settlement mapSettlement(SettlementRow row) {
     fromParticipantId: row.fromParticipantId,
     toParticipantId: row.toParticipantId,
     amountMinor: row.amountMinor,
+    currencyCode: row.currencyCode,
     settlementDate: DateOnly.parseIso(row.settlementDate),
     note: row.note,
     paymentMethodLabel: row.paymentMethodLabel,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+  );
+}
+
+TripCurrency mapTripCurrency(TripCurrencyRow row) {
+  return TripCurrency(
+    tripId: row.tripId,
+    currencyCode: row.currencyCode,
+    symbol: row.symbol,
+    currencyMinorUnit: row.currencyMinorUnit,
+    createdAt: row.createdAt,
   );
 }
