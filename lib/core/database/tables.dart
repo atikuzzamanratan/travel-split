@@ -1,0 +1,114 @@
+import 'package:drift/drift.dart';
+
+@DataClassName('TripRow')
+class Trips extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get destination => text().nullable()();
+  TextColumn get startDate => text().nullable()();
+  TextColumn get endDate => text().nullable()();
+  TextColumn get currencyCode => text()();
+  IntColumn get currencyMinorUnit => integer()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get status => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('ParticipantRow')
+class Participants extends Table {
+  TextColumn get id => text()();
+  TextColumn get tripId =>
+      text().references(Trips, #id, onDelete: KeyAction.cascade)();
+  TextColumn get displayName => text()();
+  TextColumn get colorKey => text().nullable()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('ExpenseCategoryRow')
+class ExpenseCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get nameKey => text()();
+  TextColumn get iconKey => text()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(true))();
+  IntColumn get sortOrder => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('ExpenseRow')
+class Expenses extends Table {
+  TextColumn get id => text()();
+  TextColumn get tripId =>
+      text().references(Trips, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currencyCode => text()();
+  TextColumn get expenseDate => text()();
+  TextColumn get categoryId => text().references(ExpenseCategories, #id)();
+  TextColumn get payerParticipantId => text().references(Participants, #id)();
+  TextColumn get splitMethod => text()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('ExpenseAllocationRow')
+class ExpenseAllocations extends Table {
+  TextColumn get id => text()();
+  TextColumn get expenseId =>
+      text().references(Expenses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get participantId => text().references(Participants, #id)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get inputValue => text().nullable()();
+  TextColumn get inputType => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {expenseId, participantId},
+  ];
+}
+
+@DataClassName('SettlementRow')
+class Settlements extends Table {
+  TextColumn get id => text()();
+  TextColumn get tripId =>
+      text().references(Trips, #id, onDelete: KeyAction.cascade)();
+  @ReferenceName('settlementsFrom')
+  TextColumn get fromParticipantId => text().references(Participants, #id)();
+  @ReferenceName('settlementsTo')
+  TextColumn get toParticipantId => text().references(Participants, #id)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get settlementDate => text()();
+  TextColumn get note => text().nullable()();
+  TextColumn get paymentMethodLabel => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('AppSettingRow')
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}

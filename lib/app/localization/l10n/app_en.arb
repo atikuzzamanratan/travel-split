@@ -1,0 +1,223 @@
+{
+  "@@locale": "en",
+  "appTitle": "TravelSplit",
+  "tagline": "Split trip costs. Settle up easily.",
+  "navTrips": "Trips",
+  "navSettings": "Settings",
+  "tripsTitle": "Trips",
+  "tripsEmptyTitle": "No trips yet",
+  "tripsEmptyBody": "Make a trip and track shared expenses — works offline.",
+  "tripsCreateCta": "New trip",
+  "tripsArchivedTitle": "Archived",
+  "tripsArchivedEmpty": "Nothing archived yet.",
+  "tripCreateTitle": "New trip",
+  "tripEditTitle": "Edit trip",
+  "tripDetailTitle": "Trip",
+  "tripNameLabel": "Trip name",
+  "tripNameRequired": "Please enter a name.",
+  "tripDestinationLabel": "Place (optional)",
+  "tripCurrencyLabel": "Currency",
+  "tripStartDateLabel": "Start date",
+  "tripEndDateLabel": "End date",
+  "tripNotesLabel": "Notes (optional)",
+  "tripSaved": "Trip saved.",
+  "tripNotFound": "This trip was not found.",
+  "tripArchiveAction": "Archive",
+  "tripRestoreAction": "Restore",
+  "tripDeleteAction": "Delete",
+  "tripDeleteTitle": "Delete this trip?",
+  "tripDeleteBody": "This removes the trip and all its people, expenses, and settlements from this phone.",
+  "tripArchivedMessage": "Trip archived.",
+  "tripRestoredMessage": "Trip restored.",
+  "tripDeletedMessage": "Trip deleted.",
+  "tripStatusArchived": "Archived",
+  "tripOverviewHint": "Add people, then add expenses to split.",
+  "tripTabOverview": "Overview",
+  "tripTabPeople": "People",
+  "tripTabExpenses": "Expenses",
+  "tripTabSettle": "Settle",
+  "overviewTotalExpenses": "Total expenses",
+  "overviewCounts": "{expenseCount} expenses · {peopleCount} people",
+  "@overviewCounts": {
+    "placeholders": {
+      "expenseCount": { "type": "String" },
+      "peopleCount": { "type": "String" }
+    }
+  },
+  "overviewBalanceExplain": "Net = paid − share + sent − received. Positive means they should get money back.",
+  "overviewBalancesTitle": "Balances",
+  "balanceSettled": "Settled up",
+  "balanceShouldReceive": "Should receive {amount}",
+  "@balanceShouldReceive": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "balanceOwes": "Owes {amount}",
+  "@balanceOwes": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "balanceBreakdown": "Paid {paid} · Share {share} · Sent {sent} · Received {received}",
+  "@balanceBreakdown": {
+    "placeholders": {
+      "paid": { "type": "String" },
+      "share": { "type": "String" },
+      "sent": { "type": "String" },
+      "received": { "type": "String" }
+    }
+  },
+  "settleHint": "Suggestions help you track who pays whom. Real money moves outside the app.",
+  "settleSuggestionsTitle": "Suggested payments",
+  "settleSuggestionsEmpty": "Everyone is settled. Nice!",
+  "settleHistoryTitle": "Recorded settlements",
+  "settleHistoryEmpty": "No settlements recorded yet.",
+  "settleTransferLine": "{from} → {to} · {amount}",
+  "@settleTransferLine": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "settleRecordedLabel": "Recorded in app (offline)",
+  "settleSuggestionLabel": "Suggestion",
+  "settleMarkRecorded": "Mark recorded",
+  "settleAddCta": "Record settlement",
+  "settleCreateTitle": "Record settlement",
+  "settleEditTitle": "Edit settlement",
+  "settleFromLabel": "From (who pays)",
+  "settleToLabel": "To (who receives)",
+  "settleMethodLabel": "How paid (optional)",
+  "settleSaved": "Settlement saved.",
+  "settleNotFound": "Settlement not found.",
+  "settleNeedTwoPeople": "Add at least two people before recording a settlement.",
+  "settleDeleteTitle": "Delete this settlement?",
+  "settleDeleteBody": "Balances will update after you delete it.",
+  "settleDeletedMessage": "Settlement deleted.",
+  "participantsTitle": "People",
+  "participantsSubtitle": "Who is sharing costs on this trip.",
+  "participantsEmpty": "No one added yet. Add names even if they don’t use the app.",
+  "participantAddCta": "Add person",
+  "participantAddTitle": "Add person",
+  "participantEditTitle": "Edit person",
+  "participantNameLabel": "Name",
+  "participantNameRequired": "Please enter a name.",
+  "participantNoteLabel": "Note (optional)",
+  "participantSaved": "Saved.",
+  "participantDeletedMessage": "Removed.",
+  "participantDeleteTitle": "Remove this person?",
+  "participantDeleteBody": "You can remove them only if they have no expenses or settlements yet.",
+  "participantDuplicateTitle": "Same name already used",
+  "participantDuplicateBody": "Someone else on this trip has this name. Add anyway?",
+  "participantsNeededTitle": "Add people first",
+  "participantsNeededBody": "Add at least one person before saving an expense.",
+  "expensesTitle": "Expenses",
+  "expensesEmpty": "No expenses yet. Tap Add expense to start.",
+  "expenseAddCta": "Add expense",
+  "expenseCreateTitle": "New expense",
+  "expenseEditTitle": "Edit expense",
+  "expenseTitleLabel": "What for?",
+  "expenseTitleRequired": "Please enter a short title.",
+  "expenseAmountLabel": "Amount",
+  "expenseAmountRequired": "Enter an amount greater than 0.",
+  "expenseAmountInvalid": "Use a valid amount (example: 120.50).",
+  "expenseDateLabel": "Date",
+  "expenseCategoryLabel": "Category",
+  "expensePayerLabel": "Who paid?",
+  "expenseNoteLabel": "Note (optional)",
+  "expenseSplitMethodLabel": "How to split?",
+  "expenseSplitAmongLabel": "Split among",
+  "expenseSelectPeople": "Select at least one person.",
+  "expenseAllocationPreview": "Each person pays",
+  "expenseAllocationTotal": "Total allocated: {amount}",
+  "@expenseAllocationTotal": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "expenseAllocationRemaining": "Left to assign: {amount}",
+  "@expenseAllocationRemaining": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "expenseAllocationBalanced": "Looks good — totals match.",
+  "expenseSaved": "Expense saved.",
+  "expenseDeletedMessage": "Expense deleted.",
+  "expenseDeleteTitle": "Delete this expense?",
+  "expenseDeleteBody": "Balances will update after you delete it.",
+  "expenseNotFound": "Expense not found.",
+  "splitEqual": "Equal",
+  "splitExact": "Exact amounts",
+  "splitPercentage": "Percentage",
+  "splitWeighted": "Shares / weights",
+  "splitExactHint": "Type each person’s amount.",
+  "splitPercentageHint": "Percentages must add up to 100%.",
+  "splitWeightedHint": "Example: 2 shares vs 1 share.",
+  "splitWeightLabel": "Shares",
+  "splitPercentLabel": "%",
+  "category_accommodation": "Stay",
+  "category_food_drinks": "Food & drinks",
+  "category_transport": "Transport",
+  "category_fuel": "Fuel",
+  "category_tickets_activities": "Tickets & fun",
+  "category_shopping": "Shopping",
+  "category_groceries": "Groceries",
+  "category_other": "Other",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Look",
+  "settingsTheme": "Theme",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "Same as phone",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageBangla": "Bangla",
+  "settingsAbout": "About",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "settingsPrivacy": "Privacy",
+  "settingsDefaultCurrency": "Default currency",
+  "settingsDefaultCurrencyHint": "Used when you make a new trip.",
+  "aboutTitle": "About",
+  "aboutBody": "TravelSplit keeps trip expenses on this phone. No account. No cloud sync in this version. Share or export only when you choose.",
+  "privacyTitle": "Privacy",
+  "privacyBody": "Trip names, people, expenses, and settlements stay in this app’s private storage on your phone.\n\nWe do not create accounts or upload your trip data to a TravelSplit server in this version.\n\nIf you share a summary or export CSV, you choose the app and who receives it. Private notes are left out of share/export by default.\n\nThis build may load Google AdMob banner ads (currently Google sample test ads) on the Trips screen. AdMob can use network access and device advertising identifiers as described by Google. Billing and analytics are not included yet. Core trip features still work if ads fail to load.",
+  "exportSheetTitle": "Share / export",
+  "exportSheetBody": "Share a readable summary, or export CSV files. Notes are not included by default.",
+  "exportShareTextAction": "Share text summary",
+  "exportShareTextSubtitle": "Balances and suggested payments for messaging apps.",
+  "exportShareCsvAction": "Export CSV",
+  "exportShareCsvSubtitle": "Expenses, allocations, balances, and settlements.",
+  "exportShareSubject": "TravelSplit — {tripName}",
+  "@exportShareSubject": {
+    "placeholders": {
+      "tripName": { "type": "String" }
+    }
+  },
+  "exportTextSummaryHeading": "Trip summary",
+  "exportDisclaimer": "Shared from TravelSplit. This tracks who owes whom — money moves outside the app.",
+  "exportTimestamp": "Exported (UTC): {timestamp}",
+  "@exportTimestamp": {
+    "placeholders": {
+      "timestamp": { "type": "String" }
+    }
+  },
+  "exportSharedMessage": "Share sheet opened.",
+  "exportCsvSharedMessage": "CSV export ready to share.",
+  "commonOk": "OK",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonRetry": "Try again",
+  "commonEdit": "Edit",
+  "commonDelete": "Delete",
+  "commonContinue": "Continue",
+  "commonOptional": "Optional"
+}
